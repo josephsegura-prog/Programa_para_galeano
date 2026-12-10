@@ -5,13 +5,6 @@
 # Run and deploy your AI Studio app
 
 This contains everything you need to run your app locally.
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
-
-# Run and deploy your AI Studio app
-
-This contains everything you need to run your app locally.
 
 View your app in AI Studio: https://ai.studio/apps/4a367bd0-7505-46f8-b041-9030d7a1e715
 
@@ -158,6 +151,3 @@ El currículo personalizado y sus ediciones aún no se sincronizan entre
 dispositivos. La secuencia de autorización del servidor cubre las diez unidades
 base `m1u1`–`m1u10`; al ampliar el currículo, actualiza `curriculum_sequence`
 en una migración antes de publicar esas unidades.
-
-
-
