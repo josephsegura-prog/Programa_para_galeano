@@ -1,4 +1,89 @@
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/4a367bd0-7505-46f8-b041-9030d7a1e715
+
+## Run Locally
+
+See [docs/ejecutar-proyecto.md](docs/ejecutar-proyecto.md) for local Node.js
+and Docker Compose setup, validation commands, environment variables, and
+deployment instructions.
+
+## Inicio de sesión y roles (primera etapa)
+
+La app conserva el modo local mientras no se configuren las variables de
+Supabase. Al configurar Supabase, muestra el inicio de sesión y no carga los
+perfiles ni el progreso local del navegador.
+
+1. Crea un proyecto de Supabase y copia `.env.example` como `.env.local`.
+2. Completa `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en `.env.local`.
+   Esta clave publicable puede estar en el navegador; nunca pongas la clave
+   `service_role` en una variable `VITE_` ni en el código del cliente.
+3. La CLI de Supabase se instala junto con las dependencias del proyecto.
+   Inicia sesión, enlaza el proyecto y aplica las migraciones:
+
+   ```powershell
+   npx supabase login
+   npx supabase link --project-ref TU_PROJECT_REF
+   npx supabase db push --remote
+   ```
+
+   Usa `--remote` para aplicar las migraciones al proyecto enlazado; sin esa
+   opción, la CLI intenta conectarse a la base local de Docker.
+
+4. Configura los secretos de la función de acceso estudiantil y despliega la
+   función:
+
+   ```powershell
+   npx supabase secrets set STUDENT_LOGIN_PEPPER="SECRETO_ALEATORIO_LARGO" APP_ORIGIN="http://localhost:3000"
+   npx supabase functions deploy student-login --no-verify-jwt
+   ```
+
+   En producción, cambia `APP_ORIGIN` por el origen HTTPS exacto de la app. La
+   función usa las variables de Supabase `SUPABASE_URL`, `SUPABASE_ANON_KEY` y
+   `SUPABASE_SERVICE_ROLE_KEY` disponibles en el entorno de Edge Functions.
+   Limita los intentos fallidos de PIN por dirección IP.
+5. Desactiva el registro público en los ajustes de Auth de Supabase. Crea las
+   cuentas desde el panel de Supabase: correo y contraseña para docentes y
+   acompañantes; asigna los roles en `public.profiles`. Toda cuenta nueva
+   comienza como `acompanante`; el navegador no puede cambiar su propio rol.
+
+Para asignar una cuenta existente como docente, usa su UUID de Auth en el SQL
+Editor:
+
+```sql
+update public.profiles
+set role = 'docente'
+where id = 'UUID_DE_AUTH';
+```
+
+Para el acceso de estudiante, crea en Supabase Auth una cuenta confirmada con
+un correo interno no entregable y una contraseña aleatoria que no se comparta.
+Asígnale el rol `estudiante`. Después de crear el aula y vincular la cuenta
+según los pasos de la segunda etapa, registra su credencial PIN:
+
+```sql
+update public.profiles
+set role = 'estudiante', display_name = 'NOMBRE_DE_PRUEBA'
+where id = 'UUID_DE_AUTH';
+```
+
+Cada PIN debe ser único dentro del aula. La base guarda el PIN con bcrypt; la
+función Edge valida el código y PIN y emite una sesión de Supabase sin revelar
+la cuenta interna del estudiante. Para pruebas, usa credenciales ficticias y
+no guardes PIN reales en archivos del proyecto.
+
+## Progreso sincronizado y aulas (segunda etapa)
+
+La migración `202611300002_classrooms_and_student_progress.sql` guarda pasos,
+prácticas digitales, intentos, cierres de unidad y notas por cuenta de
+estudiante. Las notas del docente solo son legibles por el docente asignado. La
+app carga solo estudiantes autorizados para la cuenta:
 
 - Un docente ve los estudiantes de sus aulas y puede abrir cualquier unidad.
 - Un acompañante solo ve estudiantes vinculados a su cuenta.
