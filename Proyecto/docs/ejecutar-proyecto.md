@@ -1,25 +1,4 @@
-# Cómo ejecutar Camino Táctil
 
-## Requisitos
-
-- Node.js `20.19+` o `22.12+`.
-- npm, incluido con Node.js.
-
-## Instalación y arranque local
-
-Desde PowerShell, abre la carpeta del proyecto y ejecuta:
-
-```powershell
-npm ci
-npm run dev
-```
-
-Abre [http://localhost:3000](http://localhost:3000) en el navegador. Para detener
-el servidor, vuelve a la terminal y presiona `Ctrl+C`.
-
-No hace falta Docker ni configurar Supabase para probar el modo local. Sin la
-configuración de Supabase, el progreso se guarda en el almacenamiento local del
-navegador.
 
 ## Conectar con Supabase (opcional)
 
