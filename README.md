@@ -184,3 +184,4 @@ permisos de administración de aulas ([#53](https://github.com/josephsegura-prog
 y sincronización del progreso ([#54](https://github.com/josephsegura-prog/Programa_para_galeano/issues/54)).
 La validación de extremo a extremo con Supabase continúa pendiente en
 [#51](https://github.com/josephsegura-prog/Programa_para_galeano/issues/51).
+
