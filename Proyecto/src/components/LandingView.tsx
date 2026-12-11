@@ -75,7 +75,7 @@ export const LandingView: React.FC = () => {
                 Currículo
               </dt>
               <dd className="font-editorial text-[1.45rem] text-[var(--ink)] tabular-nums">
-                10 unidades
+                12 unidades
               </dd>
             </div>
             <div>
@@ -174,7 +174,7 @@ export const LandingView: React.FC = () => {
               01. Acompañamiento progresivo
             </h3>
             <p className="text-[0.95rem] text-[var(--muted)] leading-[1.6]">
-              Diez unidades secuenciales con lenguaje claro para la familia, instrucciones de cómo guiar la yema del dedo y desbloqueo ordenado que respeta el ritmo de cada mano.
+              Doce unidades secuenciales con lenguaje claro para la familia, instrucciones de cómo guiar la yema del dedo y desbloqueo ordenado que respeta el ritmo de cada mano.
             </p>
           </article>
 
@@ -243,8 +243,8 @@ export const LandingView: React.FC = () => {
           ))}
         </div>
 
-        {/* 3 módulos */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* 4 módulos */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
           {MODULOS.map((m) => {
             const total = unidadesDe(m.id, contenido).length;
             return (

@@ -10,7 +10,7 @@ import {
   pendiente,
   unidadesDe,
 } from '../data/curriculum';
-import { ModuloDef } from '../types/camino';
+import { ModuloDef, ModuloId } from '../types/camino';
 import { UnidadEditarModal } from './Modals';
 
 function EtapaIcon({ n }: { n: number }) {
@@ -156,6 +156,31 @@ function ModuloHeaderArt({ mod }: { mod: ModuloDef }) {
               );
             })
           )}
+        {mod.id === 'm4' && (
+          <>
+            <rect
+              x="150"
+              y="20"
+              width="72"
+              height="72"
+              fill="none"
+              stroke="var(--ink)"
+              strokeWidth="5"
+              strokeDasharray="2 10"
+              opacity="0.7"
+            />
+            <circle
+              cx="330"
+              cy="56"
+              r="36"
+              fill="none"
+              stroke="var(--ink)"
+              strokeWidth="5"
+              strokeDasharray="2 10"
+              opacity="0.7"
+            />
+          </>
+        )}
       </svg>
       <span className="absolute left-4 top-3 font-editorial text-[2.4rem] leading-none font-normal text-[var(--ink)]">
         {String(mod.num).padStart(2, '0')}
@@ -185,7 +210,7 @@ export const AulaView: React.FC = () => {
   const [nino, setNino] = useState('');
   const [acompanante, setAcompanante] = useState('');
   const [relacion, setRelacion] = useState('Mamá');
-  const [crearModulo, setCrearModulo] = useState<'m1' | 'm2' | 'm3' | null>(null);
+  const [crearModulo, setCrearModulo] = useState<ModuloId | null>(null);
   const [mostrarNuevoPerfil, setMostrarNuevoPerfil] = useState(false);
 
   const esDocente = rol === 'docente';
@@ -386,7 +411,7 @@ export const AulaView: React.FC = () => {
                   Módulo 1 · Fase piloto
                 </span>
                 <h2 className="font-editorial text-[1.6rem] leading-tight">
-                  10 unidades antes del abecedario Braille
+                  12 ejercicios antes del abecedario Braille
                 </h2>
                 <p className="text-[0.95rem] opacity-85">
                   Puntos, orientación desde el centro del cuerpo, formas

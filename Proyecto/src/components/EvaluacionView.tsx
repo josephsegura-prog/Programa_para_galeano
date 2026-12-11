@@ -96,7 +96,7 @@ export const EvaluacionView: React.FC<EvaluacionViewProps> = ({ alumnoId }) => {
   const brailleInicial =
     BRAILLE_ALPHABET.find((b) => b.char === inicial) || BRAILLE_ALPHABET[2];
 
-  // Validación de pase de módulo (Módulo 1 = 10 unidades o todas las visibles en m1)
+  // Validación de pase del Módulo 1: todas las unidades visibles deben estar completas.
   const unidadesM1 = seq.filter((u) => u.modulo === 'm1');
   const completadasM1 = unidadesM1.filter((u) => !!d[u.id]).length;
   const paseModulo =

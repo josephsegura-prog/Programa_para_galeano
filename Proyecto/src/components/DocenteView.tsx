@@ -8,7 +8,7 @@ import {
   unidad,
   unidadesDe,
 } from '../data/curriculum';
-import { StudentRecord, UnitDef } from '../types/camino';
+import { ModuloId, StudentRecord, UnitDef } from '../types/camino';
 import { fecha, pd, pdoble, pSVG } from '../utils/printTemplates';
 import {
   AlumnoDetalleModal,
@@ -45,7 +45,7 @@ export const DocenteView: React.FC = () => {
 
   const [alumnoModal, setAlumnoModal] = useState<StudentRecord | null>(null);
   const [editarUnit, setEditarUnit] = useState<UnitDef | null>(null);
-  const [crearEnMod, setCrearEnMod] = useState<'m1' | 'm2' | 'm3' | null>(null);
+  const [crearEnMod, setCrearEnMod] = useState<ModuloId | null>(null);
   const [nuevoPerfilAbierto, setNuevoPerfilAbierto] = useState(false);
   const [nuevoNino, setNuevoNino] = useState('');
   const [nuevoAcompanante, setNuevoAcompanante] = useState('');

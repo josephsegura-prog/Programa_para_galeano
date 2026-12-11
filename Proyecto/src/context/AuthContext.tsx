@@ -61,6 +61,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [profileError, setProfileError] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const requestIdRef = useRef(0);
+  const signingOutRef = useRef(false);
 
   useEffect(() => {
     const client = supabase;
@@ -119,6 +120,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     const {
       data: { subscription },
     } = client.auth.onAuthStateChange((_event, nextSession) => {
+      if (signingOutRef.current && nextSession) return;
       void loadProfile(nextSession);
     });
 
@@ -126,6 +128,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       .getSession()
       .then(({ data, error }) => {
         if (!active) return;
+        if (signingOutRef.current && data.session) return;
         if (error) {
           setProfileError('No se pudo restaurar la sesión. Inicia sesión otra vez.');
           setLoading(false);
@@ -148,6 +151,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const signInWithEmail = useCallback(
     async (email: string, password: string) => {
       if (!supabase) return;
+      signingOutRef.current = false;
       setAuthError(null);
       try {
         const { error } = await supabase.auth.signInWithPassword({
@@ -171,6 +175,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const signInStudent = useCallback(
     async (classCode: string, pin: string) => {
       if (!supabase) return;
+      signingOutRef.current = false;
       setAuthError(null);
       try {
         const { data, error } =
@@ -235,14 +240,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const signOut = useCallback(async () => {
     if (!supabase) return;
-    try {
-      const { error } = await supabase.auth.signOut();
-      if (error) {
-        setAuthError('No se pudo cerrar la sesión. Inténtalo de nuevo.');
-      }
-    } catch {
-      setAuthError('No se pudo conectar para cerrar la sesión.');
-    }
+    signingOutRef.current = true;
+    requestIdRef.current += 1;
+    void supabase.auth
+      .signOut({ scope: 'local' })
+      .then(({ error }) => {
+        if (error) setAuthError('No se pudo cerrar la sesión local.');
+      })
+      .catch(() => {
+        setAuthError('No se pudo cerrar la sesión local.');
+      });
+
+    setSession(null);
+    setProfile(null);
+    setProfileError(null);
+    setLoading(false);
   }, []);
 
   const clearAuthError = useCallback(() => setAuthError(null), []);

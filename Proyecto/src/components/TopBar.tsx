@@ -241,7 +241,7 @@ export const TopBar: React.FC = () => {
             </span>
           )}
 
-          {!esLoginPublico && modo === 'nube' && (
+          {!esLoginPublico && modo === 'nube' && !!session && (
             <button
               type="button"
               onClick={() => void signOut()}

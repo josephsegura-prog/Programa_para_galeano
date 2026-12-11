@@ -1,4 +1,5 @@
 import { DoneRecord, ModuloDef, RolUsuario, UnitDef } from '../types/camino';
+import { PRE_BRAILLE_BASE } from './preBraille';
 
 export const ETAPAS: Record<number, string> = {
   1: 'Puntos y dimensiones',
@@ -13,24 +14,30 @@ export const MODULOS: ModuloDef[] = [
   {
     id: 'm1',
     num: 1,
-    titulo: 'Primeros puntos, espacio y formas',
-    desc: 'Diez unidades para preparar las manos antes del Braille: el punto, su tamaño, los caminos, el centro del cuerpo, las direcciones, las líneas y las figuras.',
+    titulo: 'Descubro los puntos',
+    desc: 'Explora la hoja con las manos, encuentra puntos en relieve y reconoce signos con pocos o muchos puntos.',
   },
   {
     id: 'm2',
     num: 2,
-    titulo: 'Texturas y mundo real',
-    desc: 'Del dibujo en relieve al objeto de verdad: la silueta de un árbol y su corteza, una flor, una casa.',
+    titulo: 'Me ubico',
+    desc: 'Usa nociones espaciales básicas: junto y separado, principio y final, arriba y abajo.',
   },
   {
     id: 'm3',
     num: 3,
-    titulo: 'Hacia la celdilla Braille',
-    desc: 'La celdilla de seis puntos, sus posiciones y las primeras letras.',
+    titulo: 'Sigo líneas',
+    desc: 'Sigue líneas de izquierda a derecha y de arriba hacia abajo, y cambia de renglón.',
+  },
+  {
+    id: 'm4',
+    num: 4,
+    titulo: 'Reconozco figuras',
+    desc: 'Reconoce línea, cuadrado y círculo por el tacto y los diferencia por sus características.',
   },
 ];
 
-export const BASE: UnitDef[] = [
+export const LEGACY_BASE: UnitDef[] = [
   {
     id: 'm1u1',
     modulo: 'm1',
@@ -300,6 +307,8 @@ export const BASE: UnitDef[] = [
   },
 ];
 
+export const BASE: UnitDef[] = PRE_BRAILLE_BASE;
+
 /* Geometría compartida por la lámina interactiva y la lámina para imprimir (viewBox 600 x 400) */
 export const W = 600;
 export const H = 400;
@@ -476,7 +485,7 @@ export function aplicar(b: UnitDef, ov?: Partial<UnitDef>): UnitDef {
 }
 
 export function unidadesDe(
-  mid: 'm1' | 'm2' | 'm3',
+  mid: ModuloDef['id'],
   contenido: Record<string, Partial<UnitDef>>,
   todas = false
 ): UnitDef[] {
@@ -558,7 +567,7 @@ export function numEnModulo(
 }
 
 export function avanceMod(
-  mid: 'm1' | 'm2' | 'm3',
+  mid: ModuloDef['id'],
   done: Record<string, DoneRecord>,
   contenido: Record<string, Partial<UnitDef>>
 ): { h: number; n: number; p: number } {

@@ -4,8 +4,8 @@ services:
     runtime: docker
     branch: main
     plan: free
-    dockerfilePath: ./Proyecto/Dockerfile
-    dockerContext: ./Proyecto
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     autoDeployTrigger: commit
     healthCheckPath: /
     envVars:

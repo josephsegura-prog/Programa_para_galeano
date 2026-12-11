@@ -18,6 +18,7 @@ import {
   evaluarDistanciaEuclidianaTactil,
   MIN_WCAG_AAA_DISTANCE_MM,
   obtenerTooltipWcagPoint,
+  puntosLineaBarrido,
 } from '../utils/tactileGeometry';
 
 const A4_W_MM = 210;
@@ -45,7 +46,7 @@ const ELEMENTOS_INICIALES: TallerElemento[] = [
     yMm: 110,
     x2Mm: 170,
     y2Mm: 110,
-    etiqueta: 'Barrido horizontal',
+    etiqueta: 'Línea horizontal de puntos',
   },
   {
     id: 't-cell-1',
@@ -209,7 +210,7 @@ export const TallerView: React.FC = () => {
           yMm: lineStartMm.y,
           x2Mm: pt.x,
           y2Mm: pt.y,
-          etiqueta: `Línea de barrido (${Math.round(dist)} mm)`,
+          etiqueta: `Línea de puntos (${Math.round(dist)} mm)`,
         };
         setElementos((prev) => [...prev, nuevaLinea]);
         setSeleccionadoId(nuevaLinea.id);
@@ -271,9 +272,12 @@ export const TallerView: React.FC = () => {
           return `<circle cx="${el.xMm.toFixed(2)}" cy="${el.yMm.toFixed(2)}" r="1.25" fill="#000000"/>`;
         }
         if (el.tipo === 'scan-line') {
-          const x2 = el.x2Mm ?? el.xMm + 40;
-          const y2 = el.y2Mm ?? el.yMm;
-          return `<line x1="${el.xMm.toFixed(2)}" y1="${el.yMm.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#000000" stroke-width="1.60" stroke-linecap="round"/>`;
+          return puntosLineaBarrido(el)
+            .map(
+              (punto) =>
+                `<circle cx="${punto.x.toFixed(2)}" cy="${punto.y.toFixed(2)}" r="0.80" fill="#000000"/>`
+            )
+            .join('');
         }
         if (el.tipo === 'braille-cell') {
           const coords = [
@@ -397,7 +401,7 @@ export const TallerView: React.FC = () => {
                 },
                 {
                   id: 'scan-line',
-                  label: 'Línea de barrido',
+                  label: 'Línea de puntos',
                   icon: <Minus className="w-4 h-4" />,
                 },
               ] as const
@@ -492,7 +496,7 @@ export const TallerView: React.FC = () => {
               {herramienta === 'dot-std' && 'Haga clic en el lienzo para colocar un punto estándar de 1.6 mm.'}
               {herramienta === 'dot-macro' && 'Haga clic en el lienzo para colocar un macro-punto de 2.5 mm.'}
               {herramienta === 'braille-cell' && 'Haga clic para insertar una celdilla 2×3 (paso 2.5 mm).'}
-              {herramienta === 'scan-line' && 'Presione y arrastre para trazar una línea guía de barrido.'}
+              {herramienta === 'scan-line' && 'Presione y arrastre para crear una línea formada por puntos.'}
             </span>
             <span className="tabular-nums shrink-0 ml-2">
               {cursorMm.x} × {cursorMm.y} mm
@@ -735,8 +739,7 @@ export const TallerView: React.FC = () => {
                   }
 
                   if (el.tipo === 'scan-line') {
-                    const x2 = el.x2Mm ?? el.xMm + 40;
-                    const y2 = el.y2Mm ?? el.yMm;
+                    const puntos = puntosLineaBarrido(el);
                     return (
                       <g
                         key={el.id}
@@ -750,32 +753,32 @@ export const TallerView: React.FC = () => {
                         <line
                           x1={el.xMm}
                           y1={el.yMm}
-                          x2={x2}
-                          y2={y2}
+                          x2={el.x2Mm ?? el.xMm}
+                          y2={el.y2Mm ?? el.yMm}
                           stroke="transparent"
                           strokeWidth="8"
                         />
-                        {sel && (
-                          <line
-                            x1={el.xMm}
-                            y1={el.yMm}
-                            x2={x2}
-                            y2={y2}
-                            stroke="#C88A1E"
-                            strokeWidth="3.6"
-                            strokeLinecap="round"
-                            opacity="0.4"
-                          />
-                        )}
-                        <line
-                          x1={el.xMm}
-                          y1={el.yMm}
-                          x2={x2}
-                          y2={y2}
-                          stroke="#000000"
-                          strokeWidth="1.6"
-                          strokeLinecap="round"
-                        />
+                        {puntos.map((punto, index) => (
+                          <g key={`${el.id}-punto-${index}`}>
+                            {sel && (
+                              <circle
+                                cx={punto.x}
+                                cy={punto.y}
+                                r="3.2"
+                                fill="none"
+                                stroke="#C88A1E"
+                                strokeWidth="0.7"
+                                opacity="0.55"
+                              />
+                            )}
+                            <circle
+                              cx={punto.x}
+                              cy={punto.y}
+                              r="0.8"
+                              fill="#000000"
+                            />
+                          </g>
+                        ))}
                       </g>
                     );
                   }

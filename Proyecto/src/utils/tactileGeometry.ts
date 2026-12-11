@@ -35,6 +35,38 @@ export interface TooltipWcagInfo {
   distanciaMm: number | null;
 }
 
+export const SCAN_LINE_DOT_SPACING_MM = 5;
+
+export function puntosLineaBarrido(
+  elemento: TallerElemento
+): Array<{ x: number; y: number }> {
+  if (
+    elemento.tipo !== 'scan-line' ||
+    elemento.x2Mm === undefined ||
+    elemento.y2Mm === undefined
+  ) {
+    return [];
+  }
+
+  const dx = elemento.x2Mm - elemento.xMm;
+  const dy = elemento.y2Mm - elemento.yMm;
+  const longitud = Math.hypot(dx, dy);
+  if (longitud < 1) return [{ x: elemento.xMm, y: elemento.yMm }];
+
+  const cantidadSegmentos = Math.max(
+    1,
+    Math.ceil(longitud / SCAN_LINE_DOT_SPACING_MM)
+  );
+
+  return Array.from({ length: cantidadSegmentos + 1 }, (_, index) => {
+    const t = index / cantidadSegmentos;
+    return {
+      x: elemento.xMm + dx * t,
+      y: elemento.yMm + dy * t,
+    };
+  });
+}
+
 /**
  * Calcula la distancia euclidiana en milímetros entre los centros de dos puntos.
  */
@@ -96,6 +128,17 @@ export function extraerCentrosTactiles(
             label: `${el.etiqueta || 'Celdilla 2×3'} · p.${d}`,
           });
         }
+      });
+    } else if (el.tipo === 'scan-line') {
+      puntosLineaBarrido(el).forEach((punto, index) => {
+        centros.push({
+          key: `${el.id}-dot-${index + 1}`,
+          elementId: el.id,
+          x: punto.x,
+          y: punto.y,
+          r: 0.8,
+          label: `${el.etiqueta || 'Línea de puntos'} · p.${index + 1}`,
+        });
       });
     }
   });

@@ -232,6 +232,7 @@ export async function entregar(
       const err = e as { code?: string };
       if (err && err.code === 'declined') return;
     }
+
   }
 
   // Descarga nativa automática en navegador estándar vía Blob + URL.createObjectURL
@@ -249,6 +250,36 @@ export async function entregar(
   } catch {
     onToast?.('La descarga no está disponible en esta vista.');
   }
+}
+
+export async function descargarDocumento(
+  href: string,
+  onToast?: (msg: string) => void
+): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(href);
+  } catch {
+    onToast?.('No se pudo conectar para descargar el documento.');
+    return;
+  }
+
+  if (!response.ok) {
+    onToast?.(`No se pudo descargar el documento (${response.status}).`);
+    return;
+  }
+
+  const blob = await response.blob();
+  const filename = decodeURIComponent(href.split('/').pop() || 'guia.docx');
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  onToast?.(`Archivo descargado: ${filename}`);
 }
 
 export function descargarSVG(

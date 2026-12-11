@@ -25,7 +25,7 @@ import {
 import { UnitDef } from '../types/camino';
 import { callar, hablar, SON, vozDisponible } from '../utils/audio';
 import {
-  descargarCartilla,
+  descargarDocumento,
   descargarSVG,
   fecha,
   laminas,
@@ -120,11 +120,21 @@ export const UnidadView: React.FC<UnidadViewProps> = ({ unitId }) => {
   const activeTab = tabs.some((t) => t.id === tabUnidad) ? tabUnidad : 'guia';
   const ch = checks[u.id] || [];
   const totalPasos = (u.pasos || []).length;
-  const hechosPasos = ch.filter(Boolean).length;
+  const hechosPasos = ch.slice(0, totalPasos).filter(Boolean).length;
   const unitDone = done[u.id];
   const sigUnidad = siguienteDe(u, contenido);
   const prevIntentos = intentos[u.id] || 0;
   const unitLaminas = laminas(u, ajustes.escala);
+  const guiasRol = u.guias?.[rol] || [];
+  const guiaPrincipal =
+    rol === 'acompanante'
+      ? u.guias?.acompanante[2]
+      : rol === 'estudiante'
+        ? u.guias?.estudiante[0]
+        : u.guias?.docente[2];
+  const guiaDocente = u.guias?.docente[2];
+  const guiaAcompanante = u.guias?.acompanante[2];
+  const guiaEstudiante = u.guias?.estudiante[0];
 
   const textoGuia = (unit: UnitDef) =>
     `${unit.titulo}. Objetivo: ${unit.objetivo} Paso a paso. ${(unit.pasos || [])
@@ -292,17 +302,14 @@ export const UnidadView: React.FC<UnidadViewProps> = ({ unitId }) => {
                 </>
               )}
 
-              <button
-                type="button"
-                onClick={() =>
-                  descargarCartilla(
-                    u,
-                    ajustes.escala,
-                    contenido,
-                    esDocente,
-                    mostrarToast
-                  )
-                }
+              <a
+                href={guiaPrincipal?.href}
+                download
+                onClick={(event) => {
+                  if (!guiaPrincipal) return;
+                  event.preventDefault();
+                  void descargarDocumento(guiaPrincipal.href, mostrarToast);
+                }}
                 className="min-h-[44px] px-3.5 rounded-[4px] border border-[var(--line)] bg-[var(--surface)] text-[0.88rem] font-semibold hover:border-[var(--ink)] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
@@ -313,7 +320,7 @@ export const UnidadView: React.FC<UnidadViewProps> = ({ unitId }) => {
                       ? 'Descargar guía del acompañante'
                       : 'Descargar guía'}
                 </span>
-              </button>
+              </a>
 
               {esDocente && (
                 <button
@@ -367,6 +374,36 @@ export const UnidadView: React.FC<UnidadViewProps> = ({ unitId }) => {
                     {u.objetivo}
                   </p>
                 </div>
+
+                {guiasRol.length > 0 && (
+                  <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[4px] p-5 space-y-3">
+                    <div>
+                      <h2 className="font-editorial text-[1.25rem] text-[var(--ink)]">
+                        Guías imprimibles
+                      </h2>
+                      <p className="text-[0.9rem] text-[var(--muted)]">
+                        Archivos Word organizados para este ejercicio y su rol.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {guiasRol.map((guia) => (
+                        <a
+                          key={guia.href}
+                          href={guia.href}
+                          download
+                          onClick={(event) => {
+                            event.preventDefault();
+                            void descargarDocumento(guia.href, mostrarToast);
+                          }}
+                          className="min-h-[44px] px-4 rounded-[4px] border border-[var(--ink)] bg-[var(--surface)] text-[0.9rem] font-semibold inline-flex items-center gap-2 hover:bg-[var(--bg)]"
+                        >
+                          <Download className="w-4 h-4" aria-hidden="true" />
+                          <span>{guia.titulo}</span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Materiales + Cómo guiar la mano */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -594,51 +631,45 @@ export const UnidadView: React.FC<UnidadViewProps> = ({ unitId }) => {
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      descargarCartilla(
-                        u,
-                        ajustes.escala,
-                        contenido,
-                        true,
-                        mostrarToast
-                      )
-                    }
+                  <a
+                    href={guiaDocente?.href}
+                    download
+                    onClick={(event) => {
+                      if (!guiaDocente) return;
+                      event.preventDefault();
+                      void descargarDocumento(guiaDocente.href, mostrarToast);
+                    }}
                     className="min-h-[44px] px-4 rounded-[4px] border border-[var(--ink)] bg-[var(--surface)] text-[0.92rem] font-semibold cursor-pointer"
                   >
                     Descargar Guía Docente
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      descargarCartilla(
-                        u,
-                        ajustes.escala,
-                        contenido,
-                        false,
+                  </a>
+                  <a
+                    href={guiaAcompanante?.href}
+                    download
+                    onClick={(event) => {
+                      if (!guiaAcompanante) return;
+                      event.preventDefault();
+                      void descargarDocumento(
+                        guiaAcompanante.href,
                         mostrarToast
-                      )
-                    }
+                      );
+                    }}
                     className="min-h-[44px] px-4 rounded-[4px] border border-[var(--line)] bg-[var(--surface)] text-[0.92rem] font-semibold cursor-pointer"
                   >
                     Descargar Guía Acompañante
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      descargarCartilla(
-                        u,
-                        ajustes.escala,
-                        contenido,
-                        false,
-                        mostrarToast
-                      )
-                    }
+                  </a>
+                  <a
+                    href={guiaEstudiante?.href}
+                    download
+                    onClick={(event) => {
+                      if (!guiaEstudiante) return;
+                      event.preventDefault();
+                      void descargarDocumento(guiaEstudiante.href, mostrarToast);
+                    }}
                     className="min-h-[44px] px-4 rounded-[4px] border border-[var(--line)] bg-[var(--surface)] text-[0.92rem] font-semibold cursor-pointer"
                   >
                     Descargar Guía Estudiante
-                  </button>
+                  </a>
                   <a
                     href="#docente"
                     onClick={(e) => {

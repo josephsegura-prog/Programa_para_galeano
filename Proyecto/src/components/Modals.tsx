@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useCamino } from '../context/CaminoContext';
 import { ETAPAS, secuencia, unidadesDe } from '../data/curriculum';
-import { StudentRecord, UnitDef } from '../types/camino';
+import { ModuloId, StudentRecord, UnitDef } from '../types/camino';
 import { vozDisponible } from '../utils/audio';
 import { fecha } from '../utils/printTemplates';
 import { ENABLE_INTERACTIVE_SHEET } from '../config/features';
@@ -412,7 +412,7 @@ export const AlumnoDetalleModal: React.FC<{
    ========================================================= */
 export const UnidadEditarModal: React.FC<{
   unit?: UnitDef | null;
-  moduloNuevo?: 'm1' | 'm2' | 'm3';
+  moduloNuevo?: ModuloId;
   onClose: () => void;
 }> = ({ unit, moduloNuevo, onClose }) => {
   const { contenido, guardarContenido, mostrarToast, navegar } = useCamino();
@@ -428,7 +428,7 @@ export const UnidadEditarModal: React.FC<{
     competencia: '',
     resultado: '',
     criterio: '',
-    etapa: moduloNuevo === 'm2' ? 5 : moduloNuevo === 'm3' ? 6 : 1,
+    etapa: moduloNuevo ? Number(moduloNuevo.slice(1)) : 1,
     actividad: { tipo: 'buscar', n: 5 },
   };
   const esCustom = nuevo || !!unit?.custom;

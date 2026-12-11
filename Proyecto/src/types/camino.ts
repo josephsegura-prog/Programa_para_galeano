@@ -2,6 +2,8 @@ export type RolUsuario = 'acompanante' | 'docente' | 'estudiante';
 
 export type ModoPersistencia = 'local' | 'nube';
 
+export type ModuloId = 'm1' | 'm2' | 'm3' | 'm4';
+
 export type LogroTipo = 'solo' | 'ayuda' | 'aun';
 
 export type ActividadTipo =
@@ -23,15 +25,20 @@ export interface ActividadConfig {
 }
 
 export interface ModuloDef {
-  id: 'm1' | 'm2' | 'm3';
+  id: ModuloId;
   num: number;
   titulo: string;
   desc: string;
 }
 
+export interface GuiaImprimible {
+  titulo: string;
+  href: string;
+}
+
 export interface UnitDef {
   id: string;
-  modulo: 'm1' | 'm2' | 'm3';
+  modulo: ModuloId;
   etapa: number;
   titulo: string;
   duracion: string;
@@ -44,6 +51,11 @@ export interface UnitDef {
   resultado: string;
   criterio: string;
   actividad: ActividadConfig;
+  guias?: {
+    docente: GuiaImprimible[];
+    acompanante: GuiaImprimible[];
+    estudiante: GuiaImprimible[];
+  };
   orden?: number;
   base?: boolean;
   custom?: boolean;

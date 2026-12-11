@@ -8,6 +8,15 @@ This contains everything you need to run your app locally.
 
 View your app in AI Studio: https://ai.studio/apps/4a367bd0-7505-46f8-b041-9030d7a1e715
 
+## Guías imprimibles de pre-braille
+
+Los 12 ejercicios de los cuatro módulos están en
+`public/guias/pre-braille`, separados por rol (`docente`, `acompanante` y
+`estudiante`) y por módulo/ejericio. El docente recibe los tres documentos de
+impresión de cada ejercicio; el acompañante recibe la hoja braille, el texto
+para acompañar y la guía específica del ejercicio; el estudiante recibe la hoja
+braille.
+
 ## Run Locally
 
 See [docs/ejecutar-proyecto.md](docs/ejecutar-proyecto.md) for local Node.js
