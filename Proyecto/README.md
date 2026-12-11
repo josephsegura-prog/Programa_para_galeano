@@ -23,6 +23,9 @@ See [docs/ejecutar-proyecto.md](docs/ejecutar-proyecto.md) for local Node.js
 and Docker Compose setup, validation commands, environment variables, and
 deployment instructions.
 
+The [GitHub Actions workflow](../.github/workflows/ci.yml) runs validation and
+publishes the production image to GHCR.
+
 ## Inicio de sesión y roles (primera etapa)
 
 La app conserva el modo local mientras no se configuren las variables de
