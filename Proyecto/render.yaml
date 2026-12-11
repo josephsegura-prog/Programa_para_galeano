@@ -2,6 +2,7 @@ services:
   - type: web
     name: camino-tactil
     runtime: docker
+    rootDir: Proyecto
     branch: main
     plan: free
     dockerfilePath: ./Dockerfile
