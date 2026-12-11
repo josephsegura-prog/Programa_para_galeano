@@ -113,11 +113,47 @@ Consulta [`docs/scrum.md`](docs/scrum.md) para conocer el flujo de trabajo y
 [`docs/definition-of-ready.md`](docs/definition-of-ready.md) para los criterios
 de trabajo.
 
+## Requisitos funcionales
+
+Resumen de los requisitos funcionales del proyecto. La especificación detallada
+se mantiene en [`docs/requisitos/funcionales.md`](docs/requisitos/funcionales.md).
+
+| Código | Requisito | Prioridad |
+|--------|-----------|-----------|
+| RF-01 | Descargar la composición actual del lienzo A4 como SVG estandarizado, incluyendo el triángulo de orientación y los elementos visibles. | Media |
+| RF-02 | Identificar pares de puntos separados por menos de 2.5 mm y mostrar una advertencia asociada a ambos. | Alta |
+| RF-03 | Ajustar automáticamente puntos y celdillas Braille a una retícula activa de 5 mm. | Media |
+| RF-04 | Permitir que docentes y acompañantes inicien y cierren sesión con correo y contraseña, y soliciten recuperación de contraseña; estudiantes ingresan con código de aula y PIN. | Alta |
+| RF-05 | Permitir al docente crear aulas, generar o rotar el código de acceso, inscribir estudiantes con PIN de 4 a 8 dígitos y vincular o desvincular cuentas existentes de acompañantes. Al rotar el código, el anterior deja de funcionar. | Alta |
+| RF-06 | Registrar y consultar por estudiante los pasos realizados, las actividades completadas, los intentos, los cierres de unidad y las notas docentes. | Alta |
+| RF-07 | Permitir a docentes consultar todas las unidades y el progreso de estudiantes de sus aulas; estudiantes y acompañantes acceden solo a estudiantes autorizados y avanzan en el orden curricular. | Alta |
+| RF-08 | Permitir al docente crear unidades personalizadas, editar u ocultar unidades base, restaurar su contenido original y eliminar unidades personalizadas. Los cambios se guardan en el navegador y no se sincronizan entre dispositivos. | Media |
+| RF-09 | Cuando Supabase no está configurado, permitir el modo local y conservar en el dispositivo el roster, el progreso y las ediciones del currículo. | Media |
+
+## Requisitos no funcionales
+
+Resumen de los requisitos no funcionales; la especificación completa está en
+[`docs/requisitos/no-funcionales.md`](docs/requisitos/no-funcionales.md).
+
+| Código | Categoría | Requisito | Prioridad |
+|--------|-----------|-----------|-----------|
+| RNF-01 | Accesibilidad táctil | Mantener al menos 2.5 mm entre puntos; si la distancia es menor, mostrar una advertencia visible y accesible. | Alta |
+| RNF-02 | Interoperabilidad | Exportar SVG válido y estándar, con orientación A4, que pueda abrirse en aplicaciones vectoriales independientes del Taller. | Media |
+| RNF-03 | Usabilidad | Mostrar advertencias al colocar o mover puntos y quitarlas cuando vuelvan a cumplir la distancia mínima. | Alta |
+| RNF-04 | Precisión geométrica | Convertir coordenadas del lienzo a milímetros con precisión y tratar correctamente los límites de 2.49, 2.50 y 2.51 mm. | Alta |
+| RNF-05 | Precisión de cuadrícula | Ajustar puntos a intersecciones exactas de 5 mm y mantener distancias entre puntos consecutivos que sean múltiplos de 5 mm. | Media |
+| RNF-06 | Seguridad y privacidad | Autorizar lecturas y escrituras según el rol y la relación con el aula; restringir datos de estudiantes y notas docentes a usuarios autorizados. | Alta |
+| RNF-07 | Protección de credenciales | No almacenar PIN ni códigos de aula en texto plano; no revelar la cuenta interna del estudiante; limitar intentos fallidos por IP y mantener secretos de servicio solo en el servidor. | Alta |
+| RNF-08 | Accesibilidad web | Ofrecer nombres y estados accesibles, operación por teclado y anuncios de estado y error para tecnologías de asistencia; no comunicar información solo mediante color. | Media |
+| RNF-09 | Persistencia y sincronización | En modo conectado, recuperar el progreso desde otro dispositivo y avisar si falla el guardado. En modo local, conservarlo solo en el navegador y comunicar esa limitación. | Alta |
+
+Las prioridades de RF-04 a RF-09 y RNF-06 a RNF-09 son propuestas. La
+integración de extremo a extremo con Supabase y la validación de accesibilidad
+deben confirmarse siguiendo las pruebas y tareas pendientes del proyecto.
+
 ## Trazabilidad del Taller
 
-Esta tabla resume la trazabilidad específica del Taller (RF-01 a RF-03). El
-catálogo completo de requisitos funcionales y no funcionales está en
-[`docs/requisitos/`](docs/requisitos/).
+La siguiente tabla muestra qué historias implementan los requisitos del Taller.
 
 | Historia | Requisito funcional | Requisitos no funcionales | Resultado documentado |
 |----------|---------------------|----------------------------|-----------------------|
