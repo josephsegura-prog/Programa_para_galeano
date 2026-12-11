@@ -99,7 +99,7 @@ npm run preview
 ## Publicación de imagen en GHCR
 
 El workflow de GitHub Actions publica
-`ghcr.io/jhoanmco/proyecto-braille-codigo-principal` al hacer push a `main` o
+`ghcr.io/josephsegura-prog/programa_para_galeano` al hacer push a `main` o
 al crear una etiqueta `v*` (por ejemplo, `v1.0.0`), y solo después de pasar
 lint, tipos, pruebas y build. Los Pull Requests, incluidos los de forks, no
 publican imágenes. No hace falta crear un token adicional: el workflow usa
