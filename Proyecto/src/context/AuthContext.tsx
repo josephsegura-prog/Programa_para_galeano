@@ -180,7 +180,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       try {
         const { data, error } =
           await supabase.functions.invoke<StudentLoginSession>(
-            'student-login',
+            'student-login?v=2',
             {
               body: {
                 classCode: classCode.trim(),
