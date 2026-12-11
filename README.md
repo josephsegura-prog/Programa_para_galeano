@@ -157,12 +157,30 @@ La siguiente tabla muestra qué historias implementan los requisitos del Taller.
 
 | Historia | Requisito funcional | Requisitos no funcionales | Resultado documentado |
 |----------|---------------------|----------------------------|-----------------------|
-| [#6 Exportar lámina A4 a SVG](https://github.com/josephsegura-prog/Programa_para_galeano/issues/6) | [RF-01](docs/requisitos/funcionales.md) | RNF-02 | Generación vectorial estándar de la composición actual |
-| [#7 Validar distancia mínima](https://github.com/josephsegura-prog/Programa_para_galeano/issues/7) | [RF-02](docs/requisitos/funcionales.md) | RNF-01 y RNF-03 | Advertencia de pares de puntos menores a 2.5 mm |
-| [#9 Integrar cálculo euclidiano](https://github.com/josephsegura-prog/Programa_para_galeano/issues/9) | [RF-02](docs/requisitos/funcionales.md) | RNF-01, RNF-03 y RNF-04 | Servicio de separación física activado tras interacciones y arrastres |
-| [#10 Conectar validación con TallerView](https://github.com/josephsegura-prog/Programa_para_galeano/issues/10) | [RF-02](docs/requisitos/funcionales.md) | RNF-01, RNF-03 y RNF-04 | Clase visual y tooltip exacto en los puntos conflictivos |
-| [#11 Implementar snap-to-grid](https://github.com/josephsegura-prog/Programa_para_galeano/issues/11) | [RF-03](docs/requisitos/funcionales.md) | RNF-05 | Ajuste automático de puntos y celdillas a una retícula de 5 mm |
+| [#34 Exportar lámina A4 a SVG](https://github.com/josephsegura-prog/Programa_para_galeano/issues/34) | [RF-01](docs/requisitos/funcionales.md) | RNF-02 | Generación vectorial estándar de la composición actual |
+| [#38 Validar distancia mínima](https://github.com/josephsegura-prog/Programa_para_galeano/issues/38) | [RF-02](docs/requisitos/funcionales.md) | RNF-01 y RNF-03 | Advertencia de pares de puntos menores a 2.5 mm |
+| [#39 Integrar cálculo euclidiano](https://github.com/josephsegura-prog/Programa_para_galeano/issues/39) | [RF-02](docs/requisitos/funcionales.md) | RNF-01, RNF-03 y RNF-04 | Servicio de separación física activado tras interacciones y arrastres |
+| [#40 Conectar validación con TallerView](https://github.com/josephsegura-prog/Programa_para_galeano/issues/40) | [RF-02](docs/requisitos/funcionales.md) | RNF-01, RNF-03 y RNF-04 | Clase visual y tooltip exacto en los puntos conflictivos |
+| [#41 Implementar snap-to-grid](https://github.com/josephsegura-prog/Programa_para_galeano/issues/41) | [RF-03](docs/requisitos/funcionales.md) | RNF-05 | Ajuste automático de puntos y celdillas a una retícula de 5 mm |
 
 Las decisiones de diseño deben reflejarse en
 [los diagramas](docs/diagramas/ejemplo-casos-de-uso.md) y verificarse contra
 el [DoD](docs/definition-of-done.md).
+
+## Trazabilidad de gestión y aprendizaje
+
+| Historia de usuario | Requisitos relacionados |
+|---------------------|-------------------------|
+| [#76 Iniciar sesión y recuperar acceso de adulto](https://github.com/josephsegura-prog/Programa_para_galeano/issues/76) | RF-04, RNF-06, RNF-07 |
+| [#71 Gestionar aulas y vincular estudiantes y acompañantes](https://github.com/josephsegura-prog/Programa_para_galeano/issues/71) | RF-05, RNF-06, RNF-07 |
+| [#75 Acceder al aula y avanzar como estudiante](https://github.com/josephsegura-prog/Programa_para_galeano/issues/75) | RF-04, RF-06, RF-07, RNF-06, RNF-07, RNF-09 |
+| [#73 Consultar el progreso de estudiantes vinculados](https://github.com/josephsegura-prog/Programa_para_galeano/issues/73) | RF-04, RF-06, RF-07, RNF-06, RNF-09 |
+| [#70 Revisar el progreso y registrar observaciones docentes](https://github.com/josephsegura-prog/Programa_para_galeano/issues/70) | RF-06, RF-07, RNF-06, RNF-09 |
+| [#74 Personalizar el contenido de las unidades](https://github.com/josephsegura-prog/Programa_para_galeano/issues/74) | RF-08, RNF-09 |
+| [#72 Continuar el aprendizaje en modo local](https://github.com/josephsegura-prog/Programa_para_galeano/issues/72) | RF-09, RNF-09 |
+
+Las tareas técnicas relacionadas incluyen autenticación estudiantil ([#52](https://github.com/josephsegura-prog/Programa_para_galeano/issues/52)),
+permisos de administración de aulas ([#53](https://github.com/josephsegura-prog/Programa_para_galeano/issues/53))
+y sincronización del progreso ([#54](https://github.com/josephsegura-prog/Programa_para_galeano/issues/54)).
+La validación de extremo a extremo con Supabase continúa pendiente en
+[#51](https://github.com/josephsegura-prog/Programa_para_galeano/issues/51).
