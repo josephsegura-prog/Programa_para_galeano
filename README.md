@@ -21,7 +21,7 @@ Proyecto para enseñar Braille a niños ("desarrollado con metodología **Scrum*
 ## Cómo trabajamos
 Seguimos el proceso Scrum y las reglas de contribución descritos en [docs/scrum.md](docs/scrum.md). Las actas de ceremonias se guardan en `docs/sprints/` y se integran mediante Pull Request.
 
-El tablero del equipo está en [GitHub Projects](https://github.com/users/Jhoanmco/projects/3).
+El tablero del equipo está en [GitHub Projects](https://github.com/users/josephsegura-prog/projects/24).
 
 ## Trazabilidad del Taller
 
