@@ -1,5 +1,7 @@
 # Definition of Done (DoD)
 
+Esta lista maestra es una checklist reutilizable, no un registro de progreso: se mantiene sin marcar. Completa la checklist correspondiente en cada Issue solo cuando haya evidencia para cada criterio.
+
 Una historia de usuario o historia técnica se considera **Hecha** cuando:
 
 - [ ] Cumple todos sus criterios de aceptación (Gherkin).

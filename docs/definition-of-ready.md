@@ -1,5 +1,7 @@
 # Definition of Ready (DoR)
 
+Esta lista maestra es una checklist reutilizable, no un registro de progreso: se mantiene sin marcar. Completa la checklist correspondiente en cada Issue solo cuando haya evidencia para cada criterio.
+
 Un Issue puede entrar al Sprint Backlog cuando el equipo puede entenderlo, estimarlo y verificarlo:
 
 - [ ] Tiene objetivo y valor o justificación claros.
