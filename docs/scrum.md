@@ -45,6 +45,8 @@ El equipo usa el Project [**para galeano sprints**](https://github.com/users/jos
 | In Review | Tiene un Pull Request abierto y espera revisión |
 | Done | Cumple el DoD y el Pull Request fue integrado |
 
+El [registro retrospectivo de evidencia de los Sprints 2 y 3](sprints/registro-evidencia-sprints-2-3.md) resume el avance que puede verificarse en el Project y sus Issues. No es un acta original; los campos de ceremonia sin evidencia se dejan sin registrar.
+
 ## Issues, ramas y Pull Requests
 
 - El PO crea un Issue por unidad de trabajo usando las plantillas del repositorio. Las historias de usuario deben incluir criterios de aceptación verificables en Gherkin.
