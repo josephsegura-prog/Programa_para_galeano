@@ -102,7 +102,8 @@ activo; añade aquí la URL pública cuando el despliegue esté disponible.
 - `Proyecto/`: aplicación, Dockerfile, Compose, pruebas y configuración de
   despliegue.
 - `docs/investigacion/`: investigación sobre Braille y su enseñanza.
-- `docs/requisitos/`: requisitos funcionales y no funcionales.
+- `docs/requisitos/`: catálogo de [requisitos funcionales](docs/requisitos/funcionales.md)
+  y [no funcionales](docs/requisitos/no-funcionales.md).
 - `docs/sprints/`: actas y plantillas de ceremonias Scrum.
 - `docs/diagramas/`: diagramas del proyecto.
 - `.github/ISSUE_TEMPLATE/`: plantillas para épicas, historias y requisitos.
@@ -114,7 +115,9 @@ de trabajo.
 
 ## Trazabilidad del Taller
 
-Las historias del Taller mantienen referencias a los requisitos que implementan:
+Esta tabla resume la trazabilidad específica del Taller (RF-01 a RF-03). El
+catálogo completo de requisitos funcionales y no funcionales está en
+[`docs/requisitos/`](docs/requisitos/).
 
 | Historia | Requisito funcional | Requisitos no funcionales | Resultado documentado |
 |----------|---------------------|----------------------------|-----------------------|
