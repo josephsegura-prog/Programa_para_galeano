@@ -99,7 +99,8 @@ npm run preview
 ## Publicación de imagen en GHCR
 
 El workflow de GitHub Actions publica
-`ghcr.io/jhoanmco/proyecto-braille-codigo-principal` al hacer push a `main` o
+[`ghcr.io/josephsegura-prog/programa_para_galeano`](https://ghcr.io/josephsegura-prog/programa_para_galeano)
+al hacer push a `main` o
 al crear una etiqueta `v*` (por ejemplo, `v1.0.0`), y solo después de pasar
 lint, tipos, pruebas y build. Los Pull Requests, incluidos los de forks, no
 publican imágenes. No hace falta crear un token adicional: el workflow usa
@@ -108,19 +109,22 @@ publicación.
 
 ## Despliegue en Render
 
-`render.yaml` configura un servicio web Docker con `Dockerfile` en la raíz y
-despliegues automáticos por cada commit de `main`. El servicio usa el plan
-gratuito de Render de forma predeterminada; puedes cambiarlo en el panel si
-necesitas otro plan.
+La aplicación está disponible en
+[camino-tactil.onrender.com](https://camino-tactil.onrender.com). El manifiesto
+[`Proyecto/render.yaml`](../render.yaml) configura el servicio web Docker
+`camino-tactil`, con el Dockerfile y el contexto de construcción en
+`Proyecto/`, y despliegues automáticos por cada commit de `main`. El servicio
+usa el plan gratuito de Render de forma predeterminada; puedes cambiarlo en el
+panel si necesitas otro plan.
 
 La creación y autorización externas siguen siendo manuales:
 
 1. Inicia sesión en Render y conecta/autoriza la cuenta de GitHub que puede
    acceder a este repositorio.
-2. En Render, crea un **Blueprint** y selecciona este repositorio y la rama
-   `main`. Render leerá el `render.yaml`; confirma la creación del servicio
-   `camino-tactil` y el primer despliegue. El Blueprint no crea ni autoriza la
-   integración de GitHub por ti.
+2. En Render, crea un **Blueprint** y selecciona este repositorio, la rama
+   `main` y el manifiesto `Proyecto/render.yaml`. Confirma la creación del
+   servicio `camino-tactil` y el primer despliegue. El Blueprint no crea ni
+   autoriza la integración de GitHub por ti.
 3. Si la app debe usar Supabase, configura en el panel de Render las variables
    `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con los valores reales del
    proyecto y vuelve a desplegar. Son opcionales: sin ellas, la app arranca en

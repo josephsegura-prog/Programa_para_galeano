@@ -90,12 +90,11 @@ para construir y publicar la imagen está en
 
 ## Despliegue en Render
 
-El manifiesto de configuración de Render está en
-[`Proyecto/render.yaml`](Proyecto/render.yaml). Para desplegar, conecta el
-repositorio en Render mediante un Blueprint y confirma allí la ruta del
-manifiesto, el contexto y el Dockerfile antes de crear el servicio. La
-configuración del manifiesto no confirma por sí sola que exista un servicio
-activo; añade aquí la URL pública cuando el despliegue esté disponible.
+La aplicación está desplegada en
+[camino-tactil.onrender.com](https://camino-tactil.onrender.com). El servicio
+`camino-tactil` se configura mediante el manifiesto
+[`Proyecto/render.yaml`](Proyecto/render.yaml) y se despliega automáticamente
+con los cambios en `main`.
 
 ## Organización del repositorio
 
