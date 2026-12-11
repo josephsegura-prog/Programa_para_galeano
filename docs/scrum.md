@@ -24,30 +24,26 @@ Completar los nombres del equipo en el README cuando se acuerden. La rotación d
 5. **Sprint Review:** demostrar el incremento y comparar el resultado con el Planning. El PO recoge retroalimentación y ajusta prioridades del backlog.
 6. **Retrospectiva:** acordar pocas acciones medibles para mejorar la forma de trabajar en el próximo sprint.
 
-Las actas siguen las plantillas en `docs/sprints/plantillas/`. Archivos:
+Las plantillas en `docs/sprints/plantillas/` son formatos reutilizables, no actas de ceremonias que hayan ocurrido. Crear y completar un acta después de cada ceremonia con la información que el equipo haya confirmado; no presentar una plantilla vacía como evidencia de una reunión. Archivos:
 
 - Planning: `docs/sprints/AAAA-MM-DD-sprint-N-planning.md`
 - Daily: `docs/sprints/sprint-N-dailys.md` (agregar cada reunión al final, sin reescribir las anteriores)
 - Review: `docs/sprints/AAAA-MM-DD-sprint-N-review.md`
 - Retrospectiva: `docs/sprints/AAAA-MM-DD-sprint-N-retrospectiva.md`
 
-Cada acta se entrega mediante Pull Request. No completar nombres, fechas, estimaciones, decisiones ni resultados hasta que el equipo los acuerde.
+Cada acta real se entrega mediante Pull Request. No completar nombres, fechas, estimaciones, decisiones ni resultados hasta que el equipo los acuerde.
 
 ## GitHub Projects
 
-El equipo usa el [Project **Proyecto Braille**](https://github.com/users/Jhoanmco/projects/3) para el Product Backlog y el avance. Como el Project pertenece a `Jhoanmco` y el repositorio a `josephsegura-prog`, no están vinculados directamente: el PO o Scrum Master agrega manualmente al Project las Issues de este repositorio.
+El equipo usa el Project [**para galeano sprints**](https://github.com/users/josephsegura-prog/projects/24) para consultar el Product Backlog y el avance. El flujo se representa con el campo `Status` y estas opciones:
 
-El tablero Kanban usa el campo `Etapa` y estos estados:
-
-| Etapa | Significado |
+| Status | Significado |
 |---|---|
 | Backlog | Issue priorizado o pendiente de refinamiento/selección |
 | Sprint Backlog | Comprometido en el sprint actual |
 | In Progress | Alguien del equipo está trabajando en él |
 | In Review | Tiene un Pull Request abierto y espera revisión |
 | Done | Cumple el DoD y el Pull Request fue integrado |
-
-El Project incluye los campos `Tipo`, `Prioridad`, `Story Points` y `Sprint`, además de los campos estándar `Assignees` y `Linked pull requests`. Tiene una vista de tabla y se creó una vista Board. Antes de usarla, agrupar la vista Board por `Etapa` en vez del campo estándar `Status`; también se recomienda crear vistas separadas de Product Backlog y Sprints. `Etapa` es la fuente de verdad para el flujo Scrum; no usar el campo estándar `Status` para duplicar el estado. El PO prioriza Issues y el equipo estima puntos. El Scrum Master o el PO mantiene el tablero cuando quienes contribuyen desde un fork no tengan permisos para mover tarjetas o asignar responsables.
 
 ## Issues, ramas y Pull Requests
 
