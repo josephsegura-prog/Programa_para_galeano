@@ -17,16 +17,16 @@ npm run dev
 Abre [http://localhost:3000](http://localhost:3000) en el navegador. Para detener
 el servidor, vuelve a la terminal y presiona `Ctrl+C`.
 
-No hace falta Docker ni configurar Supabase para probar el modo local. Sin la
-configuración de Supabase, el progreso se guarda en el almacenamiento local del
-navegador.
+El modo local funciona sin Docker ni Supabase. Cuando no configuramos Supabase,
+el progreso se guarda en el almacenamiento local del navegador.
 
 ## Ejecución con Docker Compose
 
-Desde la carpeta raíz del repositorio (donde están `compose.yaml` y
-`Dockerfile`), construye y arranca el contenedor:
+Desde la raíz del repositorio, cambia a `Proyecto/` (donde están
+`compose.yaml` y `Dockerfile`) y arranca el contenedor de la aplicación:
 
 ```powershell
+Set-Location Proyecto
 docker compose up --build -d
 ```
 
@@ -37,6 +37,52 @@ retirar el contenedor, ejecuta:
 ```powershell
 docker compose down
 ```
+
+Este Compose inicia la aplicación web. Para desarrollar con PostgreSQL y los
+servicios Supabase locales, iniciamos el stack adicional con Supabase CLI y
+Docker.
+
+## Backend y base de datos locales con Supabase
+
+Se requiere Docker Desktop con el motor Linux activo, o Docker Engine en Linux
+o WSL. Desde la raíz del repositorio, cambia a `Proyecto/` e inicia los
+servicios configurados en `supabase/config.jsonc`:
+
+```powershell
+Set-Location Proyecto
+npx supabase start
+npx supabase status
+```
+
+La CLI inicia los contenedores de desarrollo de Supabase, incluida la base
+PostgreSQL y su API local. La configuración de migraciones está en
+`supabase/migrations/`; comprueba su estado con `npx supabase migration list`.
+La API local usa `http://127.0.0.1:54321` según `supabase/config.jsonc`.
+
+En otra terminal, desde la raíz del repositorio cambia a `Proyecto/`,
+configura el cliente web con la URL local y la clave publicable/anon que
+muestra `npx supabase status`, y reconstruye la imagen:
+
+```powershell
+Set-Location Proyecto
+$env:VITE_SUPABASE_URL = "http://127.0.0.1:54321"
+$env:VITE_SUPABASE_ANON_KEY = "PEGA_AQUI_LA_CLAVE_PUBLICABLE_LOCAL"
+docker compose up --build -d
+```
+
+Abre [http://127.0.0.1:3000](http://127.0.0.1:3000), que coincide con la URL
+local configurada para Auth. Verificamos la aplicación con `docker compose ps`
+y los servicios Supabase con `npx supabase status`; `docker ps` muestra todos
+los contenedores en conjunto. La salida de `npx supabase status` incluye
+claves: al compartirla, ocultamos las claves secretas. La clave `service_role`
+se mantiene fuera del repositorio. Al terminar, ejecutamos
+`docker compose down` y `npx supabase stop`.
+
+La CLI también puede servir las Edge Functions locales con
+`npx supabase functions serve`. Para las variables locales que requieren las
+funciones, usamos valores de desarrollo y los mantenemos fuera de Git; la guía
+de configuración de funciones y secretos está en el
+[README del proyecto](../README.md).
 
 La configuración de Supabase es opcional. Si quieres incluirla en la
 compilación local de la imagen, define las dos variables en la terminal antes
@@ -78,6 +124,7 @@ Desde la raíz del repositorio, instala las dependencias de forma reproducible
 y ejecuta todas las validaciones:
 
 ```powershell
+Set-Location Proyecto
 npm ci
 npm run lint
 npm run types
@@ -102,10 +149,9 @@ El workflow de GitHub Actions publica
 [`ghcr.io/josephsegura-prog/programa_para_galeano`](https://ghcr.io/josephsegura-prog/programa_para_galeano)
 al hacer push a `main` o
 al crear una etiqueta `v*` (por ejemplo, `v1.0.0`), y solo después de pasar
-lint, tipos, pruebas y build. Los Pull Requests, incluidos los de forks, no
-publican imágenes. No hace falta crear un token adicional: el workflow usa
-`GITHUB_TOKEN` con permiso de escritura de paquetes únicamente en el job de
-publicación.
+lint, tipos, pruebas y build. El job de publicación usa `GITHUB_TOKEN` con
+permiso de escritura de paquetes; las ejecuciones de Pull Request validan el
+código sin publicar imágenes.
 
 ## Despliegue en Render
 
