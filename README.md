@@ -57,6 +57,10 @@ Detén el servicio con:
 docker compose down
 ```
 
+Este Compose levanta la aplicación web. Para ejecutar también PostgreSQL y los
+servicios locales de Supabase en Docker, sigue la
+[guía de stack local](Proyecto/docs/ejecutar-proyecto.md#backend-y-base-de-datos-locales-con-supabase).
+
 La configuración y variables opcionales están descritas en
 [`Proyecto/docs/ejecutar-proyecto.md`](Proyecto/docs/ejecutar-proyecto.md).
 
@@ -103,14 +107,15 @@ con los cambios en `main`.
 - `docs/investigacion/`: investigación sobre Braille y su enseñanza.
 - `docs/requisitos/`: catálogo de [requisitos funcionales](docs/requisitos/funcionales.md)
   y [no funcionales](docs/requisitos/no-funcionales.md).
-- `docs/sprints/`: actas y plantillas de ceremonias Scrum.
+- `docs/sprints/`: plantillas y registros de evidencia de los sprints.
 - `docs/diagramas/`: diagramas del proyecto.
 - `.github/ISSUE_TEMPLATE/`: plantillas para épicas, historias y requisitos.
 
 Consulta [`docs/scrum.md`](docs/scrum.md) para conocer el flujo de trabajo y
 [`docs/definition-of-done.md`](docs/definition-of-done.md) junto con
 [`docs/definition-of-ready.md`](docs/definition-of-ready.md) para los criterios
-de trabajo.
+de trabajo. La [guía de evidencias DevOps y Scrum](docs/evidencia-devops.md)
+reúne los enlaces verificables y los pasos para demostrar el entorno local.
 
 ## Requisitos funcionales
 
