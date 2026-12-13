@@ -2,6 +2,10 @@
 
 > Este documento reconstruye el avance visible en los artefactos del proyecto; no es un acta original ni reemplaza las actas de Planning, Daily, Review o Retrospectiva. Los estados y asignaciones reflejan la consulta del Project #24 del 10 de diciembre de 2026 (UTC−05:00) y pueden cambiar.
 
+> **Actualización al 2026-12-13:** la consulta actual del Project #24 muestra 34 elementos en `Done`: 13 asignados a Sprint 2, 11 a Sprint 3 y 10 sin sprint. En particular, el Issue #51 ahora aparece en `Done`; en la fotografía del 10 de diciembre seguía en `Sprint Backlog`. Esta actualización no cambia lo que se observó en la fecha anterior ni demuestra que haya ocurrido una Review.
+
+Para organizar lo que sí puede afirmarse sin inventar ceremonias, consulta las [reconstrucciones documentales de Sprint 2](reconstrucciones/sprint-2.md) y [Sprint 3](reconstrucciones/sprint-3.md), además de la [línea de tiempo de commits y PR](linea-tiempo-commits-y-pr.md). Las responsabilidades técnicas que compartió el equipo se registran allí separadas de los roles Scrum formales y de la asistencia, que no están documentados.
+
 ## Criterio y fuentes
 
 La pertenencia a cada sprint, sus fechas y los estados de trabajo se toman del [Project para galeano sprints](https://github.com/users/josephsegura-prog/projects/24). Los títulos y enlaces remiten a los Issues del repositorio. Los Pull Requests y commits solo sirven como evidencia técnica complementaria cuando existe una referencia explícita; no prueban por sí solos que una ceremonia ocurrió ni permiten inferir acuerdos, asistentes o retroalimentación.

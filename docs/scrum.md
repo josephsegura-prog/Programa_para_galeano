@@ -47,6 +47,8 @@ El equipo usa el Project [**para galeano sprints**](https://github.com/users/jos
 
 El [registro retrospectivo de evidencia de los Sprints 2 y 3](sprints/registro-evidencia-sprints-2-3.md) resume el avance que puede verificarse en el Project y sus Issues. No es un acta original; los campos de ceremonia sin evidencia se dejan sin registrar.
 
+Las [reconstrucciones documentales del Sprint 2](sprints/reconstrucciones/sprint-2.md) y [Sprint 3](sprints/reconstrucciones/sprint-3.md) ordenan los datos comprobables según las plantillas, pero **no son actas de reuniones**. Las fechas de actividad técnica, autores de commits y responsables actuales de Issues no prueban asistencia, acuerdos ni aceptación del Product Owner. La [línea de tiempo de commits y Pull Requests](sprints/linea-tiempo-commits-y-pr.md) conserva esas fechas como evidencia técnica separada. Para ceremonias futuras, completar y presentar el acta real después de cada reunión.
+
 ## Issues, ramas y Pull Requests
 
 - El PO crea un Issue por unidad de trabajo usando las plantillas del repositorio. Las historias de usuario deben incluir criterios de aceptación verificables en Gherkin.
