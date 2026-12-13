@@ -31,92 +31,106 @@ docker compose up --build -d
 ```
 
 Abre [http://localhost:3000](http://localhost:3000). Para ver el estado y los
-logs, ejecuta `docker compose ps` y `docker compose logs -f`. Para detener y
-retirar el contenedor, ejecuta:
+logs, ejecuta `docker compose ps` y `docker compose logs -f app`. Este Compose
+inicia solo la aplicación web: no inicia PostgreSQL ni los servicios de
+Supabase. Elige uno de los dos backends descritos abajo antes de construirla.
 
-```powershell
-docker compose down
-```
-
-Este Compose inicia la aplicación web. Para desarrollar con PostgreSQL y los
-servicios Supabase locales, iniciamos el stack adicional con Supabase CLI y
-Docker.
+Compose lee el archivo `Proyecto/.env` o las variables del proceso; no carga
+`.env.local` automáticamente. Los valores `VITE_` se incorporan al JavaScript
+que recibe el navegador. La clave publicable es visible para el cliente y no es
+un secreto; nunca pongas una clave `secret` o `service_role` en una variable
+`VITE_`, Git o la imagen. Los archivos `.env*` están excluidos de Git y del
+contexto Docker.
 
 ## Backend y base de datos locales con Supabase
 
 Se requiere Docker Desktop con el motor Linux activo, o Docker Engine en Linux
-o WSL. Desde la raíz del repositorio, cambia a `Proyecto/` e inicia los
-servicios configurados en `supabase/config.jsonc`:
+o WSL. Desde la raíz del repositorio, inicia los servicios configurados en
+`Proyecto/supabase/config.jsonc`:
 
 ```powershell
 Set-Location Proyecto
 npx supabase start
 npx supabase status
+npx supabase migration list
 ```
 
-La CLI inicia los contenedores de desarrollo de Supabase, incluida la base
-PostgreSQL y su API local. La configuración de migraciones está en
-`supabase/migrations/`; comprueba su estado con `npx supabase migration list`.
-La API local usa `http://127.0.0.1:54321` según `supabase/config.jsonc`.
+La CLI inicia los contenedores locales de Supabase, incluida la base PostgreSQL
+y su API, y aplica las migraciones de `supabase/migrations/`. La URL local de la
+API es `http://127.0.0.1:54321`. La salida de estado incluye claves: copia solo
+la clave publicable/anon, no la `secret` ni `service_role`, y no compartas la
+salida completa.
 
-En otra terminal, desde la raíz del repositorio cambia a `Proyecto/`,
-configura el cliente web con la URL local y la clave publicable/anon que
-muestra `npx supabase status`, y reconstruye la imagen:
+En otra terminal, desde `Proyecto/`, crea `.env` si todavía no existe y edítalo
+para usar la API local y la clave publicable que mostró Supabase CLI:
 
 ```powershell
 Set-Location Proyecto
-$env:VITE_SUPABASE_URL = "http://127.0.0.1:54321"
-$env:VITE_SUPABASE_ANON_KEY = "PEGA_AQUI_LA_CLAVE_PUBLICABLE_LOCAL"
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Configura en `.env`:
+
+```dotenv
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_ANON_KEY=PEGA_AQUI_LA_CLAVE_PUBLICABLE_LOCAL
+```
+
+Luego construye y arranca la aplicación:
+
+```powershell
 docker compose up --build -d
 ```
 
-Abre [http://127.0.0.1:3000](http://127.0.0.1:3000), que coincide con la URL
-local configurada para Auth. Verificamos la aplicación con `docker compose ps`
-y los servicios Supabase con `npx supabase status`; `docker ps` muestra todos
-los contenedores en conjunto. La salida de `npx supabase status` incluye
-claves: al compartirla, ocultamos las claves secretas. La clave `service_role`
-se mantiene fuera del repositorio. Al terminar, ejecutamos
-`docker compose down` y `npx supabase stop`.
+Abre [http://127.0.0.1:3000](http://127.0.0.1:3000). Las cuentas del proyecto
+remoto no se copian al Supabase local; si se elige este backend, los usuarios
+tienen que existir en el Auth local. `docker compose ps` muestra la app y
+`docker ps` muestra también los contenedores de Supabase. Para los logs de la
+app, usa `docker compose logs --tail=100 app`.
 
 La CLI también puede servir las Edge Functions locales con
 `npx supabase functions serve`. Para las variables locales que requieren las
-funciones, usamos valores de desarrollo y los mantenemos fuera de Git; la guía
-de configuración de funciones y secretos está en el
+funciones, usa valores de desarrollo y mantenlos fuera de Git; la guía de
+configuración de funciones y secretos está en el
 [README del proyecto](../README.md).
 
-La configuración de Supabase es opcional. Si quieres incluirla en la
-compilación local de la imagen, define las dos variables en la terminal antes
-de `docker compose up --build`:
+## Usar un proyecto Supabase en línea
+
+Si la cuenta ya existe en un proyecto Supabase alojado, configura la app Docker
+con ese proyecto. El Auth local y el remoto son independientes; para usar la
+cuenta existente no uses la clave local de `npx supabase status`.
+
+Desde `Proyecto/`, crea `.env` a partir de la plantilla si hace falta y edita
+`VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con la URL HTTPS y la clave
+publicable/anon del proyecto remoto (también puedes copiar esos dos valores de
+un `.env.local` existente):
 
 ```powershell
-$env:VITE_SUPABASE_URL = "https://TU_PROJECT_REF.supabase.co"
-$env:VITE_SUPABASE_ANON_KEY = "TU_CLAVE_PUBLICABLE"
+Set-Location Proyecto
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Después reconstruye la app para que use esos valores:
+
+```powershell
 docker compose up --build -d
 ```
 
-Estas variables `VITE_` se incorporan al JavaScript que recibe el navegador;
-solo usa la clave publicable de Supabase y nunca una clave `service_role`.
-Cambiar sus valores requiere reconstruir la imagen. No se copian archivos
-`.env*` dentro de la imagen.
+Esto configura únicamente la compilación local del cliente; no despliega ni
+cambia el proyecto remoto. No incluyas una clave `secret` o `service_role` en
+`.env`, en variables `VITE_` ni en el repositorio.
 
-## Conectar con Supabase (opcional)
+Para detener solo la aplicación, ejecuta `docker compose down` sin `-v`; esto
+no detiene los servicios iniciados por Supabase CLI. No uses
+`npx supabase stop --no-backup`, porque elimina los volúmenes de datos.
 
-Para usar cuentas y sincronizar datos con Supabase:
+## Conectar con Supabase para desarrollo con Vite
 
-1. Crea el archivo local de variables de entorno:
-
-   ```powershell
-   Copy-Item .env.example .env.local
-   ```
-
-2. Edita `.env.local` y asigna los valores reales a `VITE_SUPABASE_URL` y
-   `VITE_SUPABASE_ANON_KEY`.
-3. Reinicia el servidor de desarrollo si ya estaba en marcha.
-
-No pongas contraseñas, PIN, tokens ni la clave `service_role` en el código o en
-variables `VITE_`. No subas `.env.local` a GitHub. Para completar la configuración
-del proyecto remoto, migraciones y Edge Functions, sigue la guía de Supabase en
-el [README](../README.md).
+Para que el servidor Vite use el proyecto elegido, copia `.env.example` como
+`.env.local`, asigna a `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` los valores
+locales o remotos correspondientes, y reinicia el servidor si ya estaba en
+marcha. No pongas contraseñas, PIN, tokens ni la clave `service_role` en el
+código o en variables `VITE_`. No subas `.env.local` a GitHub.
 
 ## Comprobar la compilación
 
