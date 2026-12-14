@@ -28,7 +28,7 @@ exportación completa del historial.
 | 2026-11-24 18:38:15 | [`70be9a7`](https://github.com/josephsegura-prog/Programa_para_galeano/commit/70be9a7) — relacionar Issues con requisitos. |
 | 2026-11-24 20:31:22 | [`76d46a7`](https://github.com/josephsegura-prog/Programa_para_galeano/commit/76d46a7) — trazar Issues 9–11 con requisitos. |
 | 2026-11-24 23:42:41 | [`4dabe63`](https://github.com/josephsegura-prog/Programa_para_galeano/commit/4dabe63) — crear README del proyecto. |
-| 2026-12-03 19:14:41 | [`1c0f8ad`](https://github.com/josephsegura-prog/Programa_para_galeano/commit/1c0f8ad) — documentar flujo Scrum. |
+| 2026-12-03 19:14:41 | [`1c0f8ad`](https://github.com/josephsegura-prog/Programa_para_galeano/commit/1c0f8ad) — documentar flujo Scrum; coincide con la [reunión de coordinación documentada](reunion-coordinacion-2026-12-03.md). |
 | 2026-12-03 19:23:20 | [`08a0b03`](https://github.com/josephsegura-prog/Programa_para_galeano/commit/08a0b03) — alinear revisión de PR con el flujo del equipo. |
 | 2026-12-10 15:06:17 | [`ad879bb`](https://github.com/josephsegura-prog/Programa_para_galeano/commit/ad879bb) — revisar permisos `service_role` para aulas. |
 | 2026-12-10 15:06:43 | [`cf230a1`](https://github.com/josephsegura-prog/Programa_para_galeano/commit/cf230a1) — actualizar entidades de aulas y acompañantes. |
