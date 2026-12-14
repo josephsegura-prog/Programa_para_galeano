@@ -19,6 +19,23 @@ La asignación anterior identifica responsabilidades acordadas del equipo, no
 demuestra por sí sola que cada persona asistiera a las ceremonias o firmara
 un acta histórica.
 
+## Evidencia temporal de reuniones
+
+La evidencia visual y técnica disponible se concentra en estas fechas:
+
+- **24 de noviembre de 2026:** inicio del trabajo del Sprint 2 y creación de
+  la plantilla de épica, trazabilidad y README.
+- **3 de diciembre de 2026:** reuniones capturadas en Google Meet y registro
+  del flujo Scrum en el repositorio.
+- **10 de diciembre de 2026:** trabajo intensivo sobre Supabase, Docker,
+  integración de aulas, CI y Render.
+- **11 de diciembre de 2026:** correcciones de GHCR, despliegue, requisitos,
+  trazabilidad y documentación Scrum.
+- **13 de diciembre de 2026:** actualización final de la guía Docker/Supabase.
+
+Consulte [Evidencia temporal de reuniones y cargas importantes](evidencia-reuniones.md)
+para la correlación detallada. Esta evidencia no reemplaza actas originales.
+
 ## Criterio y fuentes
 
 La pertenencia a cada sprint, sus fechas y los estados de trabajo se toman del [Project para galeano sprints](https://github.com/users/josephsegura-prog/projects/24). Los títulos y enlaces remiten a los Issues del repositorio. Los Pull Requests y commits solo sirven como evidencia técnica complementaria cuando existe una referencia explícita; no prueban por sí solos que una ceremonia ocurrió ni permiten inferir acuerdos, asistentes o retroalimentación.

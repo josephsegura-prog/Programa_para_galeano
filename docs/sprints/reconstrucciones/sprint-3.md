@@ -13,11 +13,11 @@
 |---|---|
 | Sprint | 3 |
 | Inicio y duración | El campo de iteración de GitHub Projects indica inicio el 2026-12-07 y duración de 14 días. |
-| Fecha y hora de las ceremonias | No documentadas. |
-| Modalidad | El equipo informa que se reunía por Google Meet y presencialmente en la universidad; no hay registro que asigne una modalidad a una sesión concreta. |
+| Fecha y hora de las ceremonias | No hay actas históricas. Las capturas y cargas importantes permiten asociar coordinación y trabajo a las fechas 2026-12-10, 2026-12-11 y 2026-12-13. |
+| Modalidad | Google Meet y trabajo presencial; las capturas muestran al equipo coordinándose en línea y trabajando con sus equipos. |
 | Scrum Master | Jacobo Arenas Mayor (`JacoboAM1703`) |
 | Product Owner | Joseph Segura (`josephsegura-prog`) |
-| Asistencia por sesión | No documentada. |
+| Asistencia por sesión | Las capturas muestran a Jacobo, Joseph y Sharon en Google Meet; Jhoan aparece en imágenes de trabajo presencial. No se atribuye asistencia a una ceremonia específica sin acta. |
 | Product Goal | Construir un taller interactivo que ayude a docentes a diseñar, validar y exportar láminas táctiles Braille accesibles y listas para producir. |
 | Sprint Goal | No documentado. |
 
@@ -35,6 +35,17 @@ son responsabilidades acordadas del equipo; no sustituyen actas históricas.
 | Jacobo Arenas Mayor (`JacoboAM1703`) | Scrum Master; preparación de guías y documentación. |
 
 ## Sprint Planning
+
+El trabajo del Sprint 3 se concentró principalmente entre el
+**10 y el 13 de diciembre de 2026**:
+
+- **10 de diciembre:** implementación de aulas, Supabase, Docker, CI y Render.
+- **11 de diciembre:** corrección de CI/GHCR, documentación de requisitos,
+  trazabilidad, Scrum y despliegue.
+- **13 de diciembre:** cierre de la guía de Docker y Supabase local.
+
+Estas fechas son evidencia temporal de trabajo y coordinación, no sustituyen
+un acta que documente el Sprint Goal, capacidad, estimaciones y acuerdos.
 
 No se localizó un acta con el objetivo acordado, asistentes, capacidad,
 estimación del equipo, riesgos o acuerdos. La siguiente lista transcribe la

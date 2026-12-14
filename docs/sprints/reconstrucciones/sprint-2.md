@@ -13,11 +13,11 @@
 |---|---|
 | Sprint | 2 |
 | Inicio y duración | El campo de iteración de GitHub Projects indica inicio el 2026-11-23 y duración de 14 días. |
-| Fecha y hora de las ceremonias | No documentadas. |
-| Modalidad | El equipo informa que se reunía por Google Meet y presencialmente en la universidad; no hay registro que asigne una modalidad a una sesión concreta. |
+| Fecha y hora de las ceremonias | No hay actas históricas. Hay evidencia visual de coordinación el 2026-12-03 y cambios importantes asociados al 2026-11-24 y al 2026-12-03. |
+| Modalidad | Google Meet y trabajo presencial; las capturas muestran reuniones en línea el 2026-12-03. |
 | Scrum Master | Jacobo Arenas Mayor (`JacoboAM1703`) |
 | Product Owner | Joseph Segura (`josephsegura-prog`) |
-| Asistencia por sesión | No documentada. |
+| Asistencia por sesión | Las capturas muestran a Jacobo, Joseph y Sharon en Google Meet; Jhoan aparece en evidencia de trabajo presencial. No se atribuye asistencia a una ceremonia específica sin acta. |
 | Product Goal | Construir un taller interactivo que ayude a docentes a diseñar, validar y exportar láminas táctiles Braille accesibles y listas para producir. |
 | Sprint Goal | No documentado. |
 
@@ -35,6 +35,13 @@ son responsabilidades acordadas del equipo; no sustituyen actas históricas.
 | Jacobo Arenas Mayor (`JacoboAM1703`) | Scrum Master; preparación de guías y documentación. |
 
 ## Sprint Planning
+
+La evidencia temporal disponible sitúa la organización inicial del Sprint 2 el
+**24 de noviembre de 2026**, cuando se creó la plantilla de épica, se
+relacionaron Issues con requisitos y se creó el README. El
+**3 de diciembre de 2026** se documentó el flujo Scrum y se revisaron el
+Project y el proceso de Pull Requests. Los documentos pueden usarse como
+evidencia de coordinación, pero no confirman un acta formal de Planning.
 
 No se localizó un acta con el objetivo acordado, asistentes, capacidad,
 estimación del equipo, riesgos o acuerdos. La siguiente lista transcribe la
