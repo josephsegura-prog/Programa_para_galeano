@@ -4,7 +4,20 @@
 
 > **Actualización al 2026-12-13:** la consulta actual del Project #24 muestra 34 elementos en `Done`: 13 asignados a Sprint 2, 11 a Sprint 3 y 10 sin sprint. En particular, el Issue #51 ahora aparece en `Done`; en la fotografía del 10 de diciembre seguía en `Sprint Backlog`. Esta actualización no cambia lo que se observó en la fecha anterior ni demuestra que haya ocurrido una Review.
 
-Para organizar lo que sí puede afirmarse sin inventar ceremonias, consulta las [reconstrucciones documentales de Sprint 2](reconstrucciones/sprint-2.md) y [Sprint 3](reconstrucciones/sprint-3.md), además de la [línea de tiempo de commits y PR](linea-tiempo-commits-y-pr.md). Las responsabilidades técnicas que compartió el equipo se registran allí separadas de los roles Scrum formales y de la asistencia, que no están documentados.
+Para organizar lo que sí puede afirmarse sin inventar ceremonias, consulta las [reconstrucciones documentales de Sprint 2](reconstrucciones/sprint-2.md) y [Sprint 3](reconstrucciones/sprint-3.md), además de la [línea de tiempo de commits y PR](linea-tiempo-commits-y-pr.md). Las responsabilidades técnicas que compartió el equipo y la asignación de roles acordada se registran allí separadas de la asistencia a las ceremonias, que no está documentada.
+
+## Asignación acordada de responsabilidades
+
+| Integrante | Responsabilidad |
+|---|---|
+| Jhoan Manuel Chávez (`Jhoanmco`) | Desarrollo principal del proyecto y modificaciones técnicas. |
+| Joseph Segura (`josephsegura-prog`) | Product Owner; revisión de Issues, visto bueno y revisión final. |
+| Sharon Zapata (`sharon-07L`) | Revisión del trabajo y elaboración de diagramas. |
+| Jacobo Arenas Mayor (`JacoboAM1703`) | Scrum Master; preparación de guías y documentación. |
+
+La asignación anterior identifica responsabilidades acordadas del equipo, no
+demuestra por sí sola que cada persona asistiera a las ceremonias o firmara
+un acta histórica.
 
 ## Criterio y fuentes
 
