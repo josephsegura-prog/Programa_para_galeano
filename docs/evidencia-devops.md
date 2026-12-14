@@ -8,6 +8,7 @@ despliegue de Camino Táctil, junto con los pasos para levantar el entorno local
 | Tema | Evidencia |
 |---|---|
 | Repositorio | [Repositorio público](https://github.com/josephsegura-prog/Programa_para_galeano). |
+| Protección de `main` | Rama protegida: requiere Pull Request, una aprobación, resolución de conversaciones y el check `Lint, types, tests, and build`; los administradores también están sujetos a las reglas. Force-push y borrado están deshabilitados. |
 | Gestión del proyecto | [GitHub Projects #24](https://github.com/users/josephsegura-prog/projects/24): issues, estados, sprints, asignaciones y etiquetas. La épica [#35](https://github.com/josephsegura-prog/Programa_para_galeano/issues/35) agrupa sub-issues. El campo Sprint organiza el trabajo iterativo y los milestones se gestionan desde GitHub. |
 | Scrum | [Proceso y roles](scrum.md), [plantillas de ceremonias](sprints/plantillas/), [reconstrucciones documentales de Sprints 2 y 3](sprints/reconstrucciones/) y [línea de tiempo de commits y PR](sprints/linea-tiempo-commits-y-pr.md). Las reconstrucciones no son actas originales. |
 | Docker | [Dockerfile](../Proyecto/Dockerfile) y [Compose de la aplicación web](../Proyecto/compose.yaml). El backend y PostgreSQL locales se inician con Supabase CLI y Docker, según la [guía de ejecución](../Proyecto/docs/ejecutar-proyecto.md#backend-y-base-de-datos-locales-con-supabase). |
