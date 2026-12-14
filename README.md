@@ -131,7 +131,7 @@ se mantiene en [`docs/requisitos/funcionales.md`](docs/requisitos/funcionales.md
 | RF-05 | Permitir al docente crear aulas, generar o rotar el código de acceso, inscribir estudiantes con PIN de 4 a 8 dígitos y vincular o desvincular cuentas existentes de acompañantes. Al rotar el código, el anterior deja de funcionar. | Alta |
 | RF-06 | Registrar y consultar por estudiante los pasos realizados, las actividades completadas, los intentos, los cierres de unidad y las notas docentes. | Alta |
 | RF-07 | Permitir a docentes consultar todas las unidades y el progreso de estudiantes de sus aulas; estudiantes y acompañantes acceden solo a estudiantes autorizados y avanzan en el orden curricular. | Alta |
-| RF-08 | Permitir al docente crear unidades personalizadas, editar u ocultar unidades base, restaurar su contenido original y eliminar unidades personalizadas. Los cambios se guardan en el navegador y no se sincronizan entre dispositivos. | Media |
+| RF-08 | Permitir al docente crear unidades personalizadas, editar u ocultar unidades base, restaurar su contenido original y eliminar unidades personalizadas. Con sesión iniciada, los cambios se guardan en Supabase y se recuperan desde otro dispositivo; en modo local, solo en el navegador. | Media |
 | RF-09 | Cuando Supabase no está configurado, permitir el modo local y conservar en el dispositivo el roster, el progreso y las ediciones del currículo. | Media |
 
 ## Requisitos no funcionales
