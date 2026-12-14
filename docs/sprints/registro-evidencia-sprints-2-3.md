@@ -4,7 +4,7 @@
 
 > **Actualización al 2026-12-13:** la consulta actual del Project #24 muestra 34 elementos en `Done`: 13 asignados a Sprint 2, 11 a Sprint 3 y 10 sin sprint. En particular, el Issue #51 ahora aparece en `Done`; en la fotografía del 10 de diciembre seguía en `Sprint Backlog`. Esta actualización no cambia lo que se observó en la fecha anterior ni demuestra que haya ocurrido una Review.
 
-Para organizar lo que sí puede afirmarse, consulta las [reconstrucciones documentales de Sprint 2](reconstrucciones/sprint-2.md) y [Sprint 3](reconstrucciones/sprint-3.md), el [registro de la reunión de coordinación del 3 de diciembre](reunion-coordinacion-2026-12-03.md) y la [línea de tiempo de commits y PR](linea-tiempo-commits-y-pr.md). Las responsabilidades técnicas y los roles acordados se registran por separado de la asistencia a ceremonias formales, que no está documentada.
+Para organizar lo que sí puede afirmarse sin inventar ceremonias, consulta las [reconstrucciones documentales de Sprint 2](reconstrucciones/sprint-2.md) y [Sprint 3](reconstrucciones/sprint-3.md), además de la [línea de tiempo de commits y PR](linea-tiempo-commits-y-pr.md). Las responsabilidades técnicas que compartió el equipo y la asignación de roles acordada se registran allí separadas de la asistencia a las ceremonias, que no está documentada.
 
 ## Asignación acordada de responsabilidades
 

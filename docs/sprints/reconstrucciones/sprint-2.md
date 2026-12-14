@@ -2,9 +2,10 @@
 
 > **No es un acta original.** Este registro organiza, con las secciones de las
 > plantillas, lo que puede verificarse en GitHub y lo que informó el equipo.
-> Las capturas aportan evidencia de una reunión de coordinación, pero no
-> identifican una ceremonia Scrum concreta ni registran acuerdos. Las fechas
-> de commits y Pull Requests son evidencia de actividad técnica.
+> No afirma que una ceremonia específica haya ocurrido ni atribuye a una
+> reunión fechas, asistentes, acuerdos o resultados que no están documentados.
+> Las fechas de commits y Pull Requests son evidencia de actividad técnica, no
+> de reuniones Daily, Planning, Review o Retrospectiva.
 
 ## Datos del sprint
 
@@ -12,11 +13,11 @@
 |---|---|
 | Sprint | 2 |
 | Inicio y duración | El campo de iteración de GitHub Projects indica inicio el 2026-11-23 y duración de 14 días. |
-| Evidencia de reunión | Reunión de coordinación en Google Meet el 2026-12-03. Las capturas muestran actividad a las 14:06, 14:57, 15:09 y 15:29. No se identifica como una ceremonia Scrum específica. |
-| Modalidad | Google Meet; también hay fotografías de trabajo presencial sin fecha verificable. |
+| Fecha y hora de las ceremonias | No documentadas. |
+| Modalidad | El equipo informa que se reunía por Google Meet y presencialmente en la universidad; no hay registro que asigne una modalidad a una sesión concreta. |
 | Scrum Master | Jacobo Arenas Mayor (`JacoboAM1703`) |
 | Product Owner | Joseph Segura (`josephsegura-prog`) |
-| Personas visibles | Jacobo Arenas Mayor, Joseph Alejandro Segura Díaz, Sharon Zapata Londoño y Jhoan Manuel Chávez Ocampo aparecen en las capturas del 2026-12-03. |
+| Asistencia por sesión | No documentada. |
 | Product Goal | Construir un taller interactivo que ayude a docentes a diseñar, validar y exportar láminas táctiles Braille accesibles y listas para producir. |
 | Sprint Goal | No documentado. |
 
@@ -68,9 +69,8 @@ comprometidos en el Planning.**
 
 ## Registro de Dailys
 
-No se localizó un registro que identifique la reunión del 2026-12-03 como Daily.
-La [evidencia de la reunión de coordinación](../reunion-coordinacion-2026-12-03.md)
-registra únicamente los datos visibles. La [línea de tiempo de commits y PR](../linea-tiempo-commits-y-pr.md)
+No se localizaron actas, fechas, horarios, asistentes ni acuerdos de Daily para
+este sprint. La [línea de tiempo de commits y PR](../linea-tiempo-commits-y-pr.md)
 recoge actividad técnica fechada de los repositorios; no debe interpretarse
 como registro de reuniones ni como declaración de lo que cada persona informó
 en ellas.
