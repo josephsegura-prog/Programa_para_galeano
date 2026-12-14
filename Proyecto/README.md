@@ -159,7 +159,8 @@ La cuenta confirmada de acompañante debe existir primero en Supabase Auth; la
 función no crea ni invita cuentas adultas. Las cuentas de estudiantes sí se
 provisionan desde el panel docente y entran con el código del aula y el PIN.
 
-El currículo personalizado y sus ediciones aún no se sincronizan entre
-dispositivos. La secuencia de autorización del servidor cubre las diez unidades
-base `m1u1`–`m1u10`; al ampliar el currículo, actualiza `curriculum_sequence`
+Con sesión iniciada, el currículo personalizado y sus ediciones se guardan en
+la tabla `curriculum_units` y se sincronizan entre dispositivos; en modo local
+se quedan en el navegador. La secuencia de autorización del servidor cubre las
+diez unidades base `m1u1`–`m1u10`; al ampliar el currículo, actualiza `curriculum_sequence`
 en una migración antes de publicar esas unidades.
