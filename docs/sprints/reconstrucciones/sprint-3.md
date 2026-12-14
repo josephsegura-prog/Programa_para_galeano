@@ -15,7 +15,8 @@
 | Inicio y duración | El campo de iteración de GitHub Projects indica inicio el 2026-12-07 y duración de 14 días. |
 | Fecha y hora de las ceremonias | No documentadas. |
 | Modalidad | El equipo informa que se reunía por Google Meet y presencialmente en la universidad; no hay registro que asigne una modalidad a una sesión concreta. |
-| Scrum Master y Product Owner | No documentados. |
+| Scrum Master | Jacobo Arenas Mayor (`JacoboAM1703`) |
+| Product Owner | Joseph Segura (`josephsegura-prog`) |
 | Asistencia por sesión | No documentada. |
 | Product Goal | Construir un taller interactivo que ayude a docentes a diseñar, validar y exportar láminas táctiles Braille accesibles y listas para producir. |
 | Sprint Goal | No documentado. |
@@ -23,14 +24,15 @@
 ### Responsabilidades técnicas informadas por el equipo
 
 Estas responsabilidades no determinan por sí solas quién actuó como Product
-Owner, Scrum Master o quién asistió a una ceremonia.
+Owner, Scrum Master o quién asistió a una ceremonia. Las asignaciones siguientes
+son responsabilidades acordadas del equipo; no sustituyen actas históricas.
 
 | Integrante | Responsabilidad informada |
 |---|---|
-| Jhoan Manuel Chávez (`Jhoanmco`) | Realizar cambios en el programa. |
-| Joseph Segura (`josephsegura-prog`) | Crear los Issues y mantener el repositorio. |
-| Sharon Zapata (`sharon-07L`) | Realizar pruebas. |
-| Jacobo Arenas Mayor (`JacoboAM1703`) | Preparar guías del proyecto y diagramas. |
+| Jhoan Manuel Chávez (`Jhoanmco`) | Desarrollo principal del proyecto y modificaciones técnicas. |
+| Joseph Segura (`josephsegura-prog`) | Product Owner; revisión de Issues, visto bueno y revisión final. |
+| Sharon Zapata (`sharon-07L`) | Revisión del trabajo y elaboración de diagramas. |
+| Jacobo Arenas Mayor (`JacoboAM1703`) | Scrum Master; preparación de guías y documentación. |
 
 ## Sprint Planning
 

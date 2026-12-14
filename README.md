@@ -119,6 +119,15 @@ Consulta [`docs/scrum.md`](docs/scrum.md) para conocer el flujo de trabajo y
 de trabajo. La [guía de evidencias DevOps y Scrum](docs/evidencia-devops.md)
 reúne los enlaces verificables y los pasos para demostrar el entorno local.
 
+## Equipo y responsabilidades
+
+| Integrante | GitHub | Responsabilidad principal |
+|---|---|---|
+| Jhoan Manuel Chávez | [`Jhoanmco`](https://github.com/Jhoanmco) | Desarrollo principal del proyecto y modificaciones técnicas. |
+| Sharon Zapata | [`sharon-07L`](https://github.com/sharon-07L) | Revisión del trabajo y elaboración de diagramas. |
+| Jacobo Arenas Mayor | [`JacoboAM1703`](https://github.com/JacoboAM1703) | Scrum Master, preparación de guías y documentación. |
+| Joseph Segura | [`josephsegura-prog`](https://github.com/josephsegura-prog) | Product Owner, revisión de Issues, visto bueno y revisión final. |
+
 ## Requisitos funcionales
 
 Resumen de los requisitos funcionales del proyecto. La especificación detallada

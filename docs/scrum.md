@@ -6,14 +6,18 @@ Construir un taller interactivo que ayude a docentes a diseñar, validar y expor
 
 ## Roles y responsabilidades
 
-| Rol | Responsabilidad |
-|---|---|
-| Product Owner | Mantiene y prioriza el Product Backlog; redacta Issues con valor, criterios de aceptación en Gherkin y contexto suficiente. Acepta el resultado funcional, pero no aprueba ni fusiona Pull Requests. |
-| Scrum Master | Rota cada sprint. Convoca y facilita las ceremonias, ayuda a remover impedimentos y asegura que las actas queden en el repositorio. |
-| Equipo de desarrollo | Refina y estima el trabajo, acuerda el Sprint Backlog, implementa, prueba y abre Pull Requests. |
-| Revisor del código | Un integrante del mismo equipo, distinto del autor y del Product Owner, revisa y aprueba el Pull Request antes de que se fusione. |
+| Rol | Responsable | Responsabilidades |
+|---|---|---|
+| Product Owner | Joseph Segura (`josephsegura-prog`) | Revisa y prioriza los Issues, da el visto bueno al alcance y acepta el resultado funcional. No aprueba ni fusiona Pull Requests por sí solo. |
+| Scrum Master | Jacobo Arenas Mayor (`JacoboAM1703`) | Coordina el seguimiento del proceso, ayuda a remover impedimentos y mantiene organizados los registros y acuerdos del equipo. |
+| Equipo de desarrollo | Jhoan Manuel Chávez (`Jhoanmco`) | Realiza las modificaciones principales y desarrolla la solución. |
+| Revisión y diagramas | Sharon Zapata (`sharon-07L`) | Revisa el trabajo entregado y prepara los diagramas del proyecto. |
+| Documentación y guías | Jacobo Arenas Mayor (`JacoboAM1703`) | Prepara las guías y la documentación técnica y Scrum. |
+| Revisión adicional | Joseph Segura (`josephsegura-prog`) | Revisa Issues, realiza la revisión final y da el visto bueno definido por el equipo. |
 
-Completar los nombres del equipo en el README cuando se acuerden. La rotación del Scrum Master se registra en el Planning de cada sprint.
+Esta asignación describe las responsabilidades acordadas por el equipo. No
+documenta por sí sola la asistencia a ceremonias históricas ni reemplaza las
+actas de Planning, Daily, Review y Retrospectiva.
 
 ## Flujo del sprint
 
