@@ -108,7 +108,9 @@ con los cambios en `main`.
 - `docs/requisitos/`: catálogo de [requisitos funcionales](docs/requisitos/funcionales.md)
   y [no funcionales](docs/requisitos/no-funcionales.md).
 - `docs/sprints/`: plantillas y registros de evidencia de los sprints.
-- `docs/diagramas/`: diagramas del proyecto.
+- `docs/diagramas/`: diagramas del proyecto: [arquitectura](docs/diagramas/arquitectura.md),
+  [secuencia](docs/diagramas/secuencia.md) y
+  [casos de uso](docs/diagramas/ejemplo-casos-de-uso.md).
 - `.github/ISSUE_TEMPLATE/`: plantillas para épicas, historias y requisitos.
 
 Consulta [`docs/scrum.md`](docs/scrum.md) para conocer el flujo de trabajo y
