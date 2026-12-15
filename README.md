@@ -54,7 +54,9 @@ docker compose logs -f
 
 Sin `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`, la app mantiene el modo
 local independiente. Para iniciar además Auth, PostgREST y PostgreSQL locales
-mediante Supabase CLI, sigue la guía de [stack PFC-demo](Proyecto/docs/ejecutar-proyecto.md#stack-local-pfc-demo).
+mediante Supabase CLI, consulta el issue
+[#104](https://github.com/josephsegura-prog/Programa_para_galeano/issues/104),
+que cubre la integración local de Compose.
 
 Detén solo la aplicación con:
 
