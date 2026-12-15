@@ -2,7 +2,10 @@ name: pfc-demo
 
 services:
   db:
-    image: supabase/postgres:17.6.1.136
+    image: pfc-demo-postgres:17.6.1.136
+    build:
+      context: ./supabase
+      dockerfile: docker/db/Dockerfile
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
@@ -17,9 +20,6 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
       - db-config:/etc/postgresql-custom
-      - ./supabase/docker/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
-      - ./supabase/docker/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
-      - ./supabase/docker/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
     command:
       - postgres
       - -c
@@ -42,7 +42,7 @@ services:
     environment:
       GOTRUE_API_HOST: 0.0.0.0
       GOTRUE_API_PORT: "9999"
-      API_EXTERNAL_URL: http://localhost:${API_PORT:-54321}
+      API_EXTERNAL_URL: http://localhost:${API_PORT:-54321}/auth/v1
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
       GOTRUE_DB_MAX_POOL_SIZE: "10"
@@ -55,7 +55,7 @@ services:
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
       GOTRUE_JWT_EXP: "3600"
       GOTRUE_JWT_SECRET: ${JWT_SECRET:?Run sh scripts/generate-compose-env.sh first}
-      GOTRUE_JWT_ISSUER: http://localhost:${API_PORT:-54321}
+      GOTRUE_JWT_ISSUER: http://localhost:${API_PORT:-54321}/auth/v1
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
       GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
       GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
@@ -136,11 +136,12 @@ services:
       start_period: 10s
 
   functions:
-    image: supabase/edge-runtime:v1.79.2
+    image: pfc-demo-edge-runtime:v1.79.2
+    build:
+      context: ./supabase
+      dockerfile: docker/functions/Dockerfile
     restart: unless-stopped
     volumes:
-      - ./supabase/functions:/home/deno/functions:ro
-      - ./supabase/docker/functions/main:/home/deno/functions/main:ro
       - deno-cache:/root/.cache/deno
     environment:
       JWT_SECRET: ${JWT_SECRET:?Run sh scripts/generate-compose-env.sh first}
@@ -160,7 +161,10 @@ services:
       retries: 3
 
   migrator:
-    image: node:22-bookworm-slim
+    image: pfc-demo-migrator:3.5.0
+    build:
+      context: ./supabase
+      dockerfile: docker/migrator/Dockerfile
     working_dir: /workspace
     restart: "no"
     depends_on:
@@ -170,15 +174,16 @@ services:
         condition: service_healthy
     environment:
       SUPABASE_DB_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
-    volumes:
-      - ./supabase:/workspace/supabase:ro
     command:
       - sh
       - -ec
-      - 'npx --yes supabase@3.5.0 --workdir /workspace migration up "--remote=$${SUPABASE_DB_URL}" --yes'
+      - 'supabase --workdir /workspace migration up "--remote=$${SUPABASE_DB_URL}" --yes'
 
   kong:
-    image: kong/kong:3.9.5
+    image: pfc-demo-kong:3.9.5
+    build:
+      context: ./supabase
+      dockerfile: docker/api/Dockerfile
     restart: unless-stopped
     depends_on:
       auth:
@@ -191,9 +196,6 @@ services:
         condition: service_healthy
     ports:
       - "${API_PORT:-54321}:8000"
-    volumes:
-      - ./supabase/docker/api/kong.yml:/home/kong/temp.yml:ro
-      - ./supabase/docker/api/kong-entrypoint.sh:/home/kong/kong-entrypoint.sh:ro
     environment:
       KONG_DATABASE: "off"
       KONG_DECLARATIVE_CONFIG: /usr/local/kong/kong.yml

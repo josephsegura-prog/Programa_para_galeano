@@ -35,22 +35,27 @@ docker compose up -d
 docker compose ps
 docker compose ps --all
 curl --fail http://localhost:3000/
-curl --fail http://localhost:54321/auth/v1/health
+set -a
+. ./.env
+set +a
+curl --fail --header "apikey: $ANON_KEY" http://localhost:54321/auth/v1/health
 ```
 
-`docker compose up -d` construye la imagen de la app si hace falta. Abre
-[http://localhost:3000](http://localhost:3000). `docker compose ps` muestra los
-servicios en ejecución; usa `docker compose ps --all` para ver también
-`migrator` como `Exited (0)`. Las comprobaciones de salud cubren la DB, Auth,
-PostgREST, Realtime, Functions, Kong y la app.
+`docker compose up -d` construye la app y las imágenes locales de configuración
+si hace falta. `docker compose ps` muestra los servicios en ejecución; usa
+`docker compose ps --all` para ver también `migrator` como `Exited (0)`. Las
+comprobaciones de salud cubren DB (con `pg_isready`), Auth, PostgREST, Realtime,
+Functions, Kong y la app. Las migraciones y configuraciones se copian a las
+imágenes locales durante el build: no se necesitan bind mounts del host ni el
+socket de Docker, por lo que funciona desde un checkout dentro del filesystem
+de WSL.
 
 El script crea `.env` con claves JWT HS256 locales compatibles entre Auth,
 PostgREST y Kong, contraseñas aleatorias y permisos `0600`; no imprime los
 valores ni sobrescribe un `.env` existente. `.env.example` solo contiene
 marcadores y el comando de generación. No subas `.env`, no uses claves de
 producción y nunca pongas `SERVICE_ROLE_KEY` en una variable `VITE_`. La app
-recibe únicamente la clave anon/publicable. No se monta el socket de Docker ni
-se usan rutas de Windows o comandos PowerShell.
+recibe únicamente la clave anon/publicable.
 
 Los datos viven en volúmenes con nombre. Para detener el stack y conservarlos:
 
@@ -157,9 +162,6 @@ autoriza la integración de GitHub por ti.
    proyecto y vuelve a desplegar. Son opcionales: sin ellas, la app arranca en
    modo local. La clave publicable se incrusta en el cliente durante la
    compilación y no es un secreto; nunca configures una clave `service_role`.
-4. No configures `GEMINI_API_KEY` ni `APP_URL` en Render por esta
-   infraestructura: aunque aparecen como ejemplos en `.env.example`, la
-   aplicación actual no los lee.
 
 Cuando Render solicite las variables `sync: false` durante la creación, puedes
 dejarlas vacías si no vas a conectar Supabase y añadirlas después en
