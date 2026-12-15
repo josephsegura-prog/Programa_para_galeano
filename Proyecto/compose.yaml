@@ -1,20 +1,243 @@
+name: pfc-demo
+
 services:
+  db:
+    image: pfc-demo-postgres:17.6.1.136
+    build:
+      context: ./supabase
+      dockerfile: docker/db/Dockerfile
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: supabase_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run sh scripts/generate-compose-env.sh first}
+      POSTGRES_DB: postgres
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PORT: "5432"
+      PGPORT: "5432"
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run sh scripts/generate-compose-env.sh first}
+      PGDATABASE: postgres
+      JWT_EXP: "3600"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+      - -c
+      - log_min_messages=fatal
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -h, localhost]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    shm_size: 128mb
+
+  auth:
+    image: supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: "9999"
+      API_EXTERNAL_URL: http://localhost:${API_PORT:-54321}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: "10"
+      GOTRUE_DB_MAX_IDLE_POOL_SIZE: "10"
+      GOTRUE_SITE_URL: http://localhost:${APP_PORT:-3000}
+      GOTRUE_URI_ALLOW_LIST: http://localhost:${APP_PORT:-3000},http://127.0.0.1:${APP_PORT:-3000}
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?Run sh scripts/generate-compose-env.sh first}
+      GOTRUE_JWT_ISSUER: http://localhost:${API_PORT:-54321}/auth/v1
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_SMTP_ADMIN_EMAIL: admin@example.com
+      GOTRUE_SMTP_HOST: localhost
+      GOTRUE_SMTP_PORT: "2500"
+      GOTRUE_SMTP_USER: ""
+      GOTRUE_SMTP_PASS: ""
+      GOTRUE_SMTP_SENDER_NAME: PFC-demo
+    healthcheck:
+      test: [CMD, wget, --no-verbose, --tries=1, --spider, http://localhost:9999/health]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+
+  rest:
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_MAX_ROWS: "1000"
+      PGRST_ADMIN_SERVER_PORT: "3001"
+      PGRST_ADMIN_SERVER_HOST: localhost
+      PGRST_JWT_SECRET: ${JWT_SECRET:?Run sh scripts/generate-compose-env.sh first}
+      PGRST_APP_SETTINGS_JWT_EXP: "3600"
+    command: [postgrest]
+    healthcheck:
+      test: [CMD, postgrest, --ready]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+
+  realtime:
+    image: supabase/realtime:v2.177.1
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: "4000"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: SET search_path TO _realtime
+      DB_ENC_KEY: supabaserealtime
+      API_JWT_SECRET: ${JWT_SECRET:?Run sh scripts/generate-compose-env.sh first}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Run sh scripts/generate-compose-env.sh first}
+      METRICS_JWT_SECRET: ${JWT_SECRET:?Run sh scripts/generate-compose-env.sh first}
+      RELEASE_COOKIE: ${RELEASE_COOKIE:?Run sh scripts/generate-compose-env.sh first}
+      ERL_AFLAGS: -proto_dist inet_tcp
+      GEN_RPC_SOCKET_IP: 127.0.0.1
+      CLUSTER_STRATEGIES: ""
+      RLIMIT_NOFILE: "10000"
+      APP_NAME: realtime
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+      DISABLE_HEALTHCHECK_LOGGING: "true"
+    networks:
+      default:
+        aliases:
+          - realtime-dev.supabase-realtime
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'curl -sSfL --head -o /dev/null -H "Authorization: Bearer ${ANON_KEY}" http://localhost:4000/api/tenants/realtime-dev/health'
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  functions:
+    image: pfc-demo-edge-runtime:v1.79.2
+    build:
+      context: ./supabase
+      dockerfile: docker/functions/Dockerfile
+    restart: unless-stopped
+    volumes:
+      - deno-cache:/root/.cache/deno
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Run sh scripts/generate-compose-env.sh first}
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_PUBLIC_URL: http://localhost:${API_PORT:-54321}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      SUPABASE_DB_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      STUDENT_LOGIN_PEPPER: ${STUDENT_LOGIN_PEPPER:?Run sh scripts/generate-compose-env.sh first}
+      APP_ORIGIN: http://localhost:${APP_PORT:-3000}
+      VERIFY_JWT: "false"
+    command: [start, --main-service, /home/deno/functions/main]
+    healthcheck:
+      test: [CMD-SHELL, timeout 1 bash -c '</dev/tcp/127.0.0.1/9000']
+      interval: 5s
+      timeout: 5s
+      retries: 3
+
+  migrator:
+    image: pfc-demo-migrator:3.5.0
+    build:
+      context: ./supabase
+      dockerfile: docker/migrator/Dockerfile
+    working_dir: /workspace
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+    environment:
+      SUPABASE_DB_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+    command:
+      - sh
+      - -ec
+      - 'supabase --workdir /workspace migration up "--remote=$${SUPABASE_DB_URL}" --yes'
+
+  kong:
+    image: pfc-demo-kong:3.9.5
+    build:
+      context: ./supabase
+      dockerfile: docker/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      auth:
+        condition: service_healthy
+      rest:
+        condition: service_healthy
+      realtime:
+        condition: service_healthy
+      functions:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-54321}:8000"
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /usr/local/kong/kong.yml
+      KONG_ROUTER_FLAVOR: expressions
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_DNS_NOT_FOUND_TTL: "1"
+      KONG_DNS_VALID_TTL: "5"
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl
+      KONG_PROXY_ACCESS_LOG: /dev/stdout combined
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
+    entrypoint: [/bin/sh, /home/kong/kong-entrypoint.sh]
+    healthcheck:
+      test: [CMD, kong, health]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   app:
     build:
       context: .
       dockerfile: Dockerfile
+    depends_on:
+      kong:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
     environment:
-      VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
-      VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+      VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-http://localhost:${API_PORT:-54321}}
+      VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-${ANON_KEY}}
     ports:
       - "${APP_PORT:-3000}:10000"
     init: true
     restart: unless-stopped
     healthcheck:
-      test:
-        - CMD-SHELL
-        - wget -q -O /dev/null http://127.0.0.1:10000/ || exit 1
+      test: [CMD-SHELL, wget -q -O /dev/null http://127.0.0.1:10000/ || exit 1]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 10s
+
+volumes:
+  db-data:
+  db-config:
+  deno-cache:

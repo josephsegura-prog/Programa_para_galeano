@@ -7,24 +7,81 @@
 
 ## Instalación y arranque local
 
-Desde PowerShell, abre la carpeta del proyecto y ejecuta:
+Desde `Proyecto/`, instala dependencias y ejecuta Vite:
 
-```powershell
+```sh
 npm ci
 npm run dev
 ```
 
-Abre [http://localhost:3000](http://localhost:3000) en el navegador. Para detener
-el servidor, vuelve a la terminal y presiona `Ctrl+C`.
+Abre [http://localhost:3000](http://localhost:3000). Sin la configuración de
+Supabase, la app funciona en modo local independiente del navegador, pero esos
+datos no se sincronizan con la nube.
 
-Sin la configuración de Supabase, la app funciona en modo local independiente
-del navegador, pero esos datos no se sincronizan con la nube.
+## Supabase local con Docker Compose (Linux o WSL)
+
+Este stack local usa los servicios oficiales de Supabase que requiere la app:
+PostgreSQL, Auth, PostgREST, Realtime y Edge Functions, detrás de Kong. El
+migrador aplica una vez los SQL de `supabase/migrations/` después de que la base
+y Auth estén healthy. La app solo arranca cuando las migraciones terminan con
+código cero. No incluye Studio, Storage ni Analytics; producción permanece en
+Supabase y no se modifica con estos comandos.
+
+Requiere Docker Engine con Docker Compose v2 y Python 3. Desde `Proyecto/`:
+
+```sh
+sh scripts/generate-compose-env.sh
+docker compose up -d
+docker compose ps
+docker compose ps --all
+curl --fail http://localhost:3000/
+set -a
+. ./.env
+set +a
+curl --fail --header "apikey: $ANON_KEY" http://localhost:54321/auth/v1/health
+```
+
+El puerto de la app es `3000` por defecto. Si ya está ocupado, cambia
+`APP_PORT` en `.env` y usa ese puerto para abrirla.
+
+`docker compose up -d` construye la app y las imágenes locales de configuración
+si hace falta. `docker compose ps` muestra los servicios en ejecución; usa
+`docker compose ps --all` para ver también `migrator` como `Exited (0)`. Las
+comprobaciones de salud cubren DB (con `pg_isready`), Auth, PostgREST, Realtime,
+Functions, Kong y la app. Las migraciones y configuraciones se copian a las
+imágenes locales durante el build: no se necesitan bind mounts del host ni el
+socket de Docker, por lo que funciona desde un checkout dentro del filesystem
+de WSL.
+
+El script crea `.env` con claves JWT HS256 locales compatibles entre Auth,
+PostgREST y Kong, contraseñas aleatorias y permisos `0600`; no imprime los
+valores ni sobrescribe un `.env` existente. `.env.example` solo contiene
+marcadores y el comando de generación. No subas `.env`, no uses claves de
+producción y nunca pongas `SERVICE_ROLE_KEY` en una variable `VITE_`. La app
+recibe únicamente la clave anon/publicable.
+
+Los datos viven en volúmenes con nombre. Para detener el stack y conservarlos:
+
+```sh
+docker compose down
+```
+
+Para eliminar también todos los datos locales de la DB, ejecuta
+`docker compose down --volumes`. Si agregas migraciones mientras los servicios
+siguen activos, reconstruye la imagen que las empaqueta y aplícalas:
+
+```sh
+docker compose build migrator
+docker compose run --rm migrator
+```
 
 ## Supabase en línea y trabajo offline
 
-Configura `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en `.env.local` para
-Vite o en `.env` para Docker con los valores del proyecto Supabase alojado. La
-aplicación usa ese proyecto como fuente principal siempre que hay conexión.
+Para Vite, configura `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en
+`.env.local` con los datos del proyecto Supabase alojado. Para Compose puedes
+definir los mismos valores en `.env`; en ese caso el cliente usa el backend
+indicado en vez del local. La clave publicable es visible para el cliente; no
+configures una clave `service_role` en una variable `VITE_`, Git o la imagen.
 
 Para habilitar el modo offline, inicia sesión y deja que carguen el perfil, el
 aula y el currículo mientras hay Internet. Si se pierde la conexión, solo se
@@ -36,88 +93,11 @@ no conflictivos se conservan. Cuentas, contraseñas, roles y vínculos de aulas
 no se crean ni se sincronizan offline. La cola pertenece a ese navegador y
 dispositivo; no depende del Supabase local de Docker.
 
-## Ejecución solo de la aplicación con Docker Compose
-
-Desde la raíz del repositorio, cambia a `Proyecto/` (donde están
-`compose.yaml` y `Dockerfile`) y arranca el contenedor de la aplicación:
-
-```powershell
-Set-Location Proyecto
-docker compose up --build -d
-```
-
-Abre [http://localhost:3000](http://localhost:3000). Para ver el estado y los
-logs, ejecuta `docker compose ps` y `docker compose logs -f app`. La aplicación
-tiene un healthcheck HTTP y puede ejecutarse sola: sin configuración de
-Supabase conserva el modo local independiente. Para usar Auth, PostgREST y
-PostgreSQL locales, la integración del stack PFC-demo queda pendiente y se
-sigue en [#104](https://github.com/josephsegura-prog/Programa_para_galeano/issues/104).
-
-Compose lee el archivo `Proyecto/.env` o las variables del proceso; no carga
-`.env.local` automáticamente. Los valores `VITE_` se incorporan al JavaScript
-que recibe el navegador. La clave publicable es visible para el cliente y no es
-un secreto; nunca pongas una clave `secret` o `service_role` en una variable
-`VITE_`, Git o la imagen. Los archivos `.env*` están excluidos de Git y del
-contexto Docker.
-
-## Stack local PFC-demo
-
-La configuración, ejecución y verificación del stack PFC-demo, incluido el
-script PowerShell y sus comandos de inicio, verificación, parada y limpieza,
-se reserva para el issue [#104](https://github.com/josephsegura-prog/Programa_para_galeano/issues/104),
-que cubre la integración local de Compose con Auth, PostgREST y PostgreSQL.
-Este PR deja Compose limitado a la aplicación y no presenta el backend local
-como implementado.
-
-Si solo quieres ejecutar la app sin backend, `npm run dev` conserva el modo
-local independiente que guarda el progreso en el navegador. Para probar
-Supabase local con Vite, configura la URL y clave local en `.env.local`.
-
-## Usar un proyecto Supabase en línea
-
-Si la cuenta ya existe en un proyecto Supabase alojado, configura la app Docker
-con ese proyecto. El Auth local y el remoto son independientes; para usar la
-cuenta existente no uses la clave local de `npx supabase status`.
-
-Desde `Proyecto/`, crea `.env` a partir de la plantilla si hace falta y edita
-`VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con la URL HTTPS y la clave
-publicable/anon del proyecto remoto (también puedes copiar esos dos valores de
-un `.env.local` existente):
-
-```powershell
-Set-Location Proyecto
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
-
-Después reconstruye la app para que use esos valores:
-
-```powershell
-docker compose up --build -d
-```
-
-Esto configura únicamente la compilación local del cliente; no despliega ni
-cambia el proyecto remoto. No incluyas una clave `secret` o `service_role` en
-`.env`, en variables `VITE_` ni en el repositorio.
-
-Para detener solo la aplicación, ejecuta `docker compose down` sin `-v`; esto
-no detiene los servicios iniciados por Supabase CLI. No uses
-`npx supabase stop --no-backup`, porque elimina los volúmenes de datos.
-
-## Conectar con Supabase para desarrollo con Vite
-
-Para que el servidor Vite use el proyecto elegido, copia `.env.example` como
-`.env.local`, asigna a `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` los valores
-locales o remotos correspondientes, y reinicia el servidor si ya estaba en
-marcha. No pongas contraseñas, PIN, tokens ni la clave `service_role` en el
-código o en variables `VITE_`. No subas `.env.local` a GitHub.
-
 ## Comprobar la compilación
 
-Desde la raíz del repositorio, instala las dependencias de forma reproducible
-y ejecuta todas las validaciones:
+Desde `Proyecto/`:
 
-```powershell
-Set-Location Proyecto
+```sh
 npm ci
 npm run lint
 npm run types
@@ -126,37 +106,35 @@ npm run build
 ```
 
 `npm run lint` ejecuta ESLint, `npm run types` conserva la comprobación
-`tsc --noEmit` y `npm test` ejecuta las pruebas con Vitest. GitHub Actions
-ejecuta estos mismos comandos al abrir/actualizar Pull Requests hacia `main` y
-al hacer push a `main`.
+`tsc --noEmit` y `npm test` ejecuta Vitest. GitHub Actions ejecuta estos mismos
+comandos al abrir/actualizar Pull Requests hacia `main` y al hacer push a
+`main`.
 
 ## Pruebas de integración y E2E con Supabase local
 
-Estas pruebas requieren Docker y una instancia local aislada de Supabase. El
-aprovisionamiento del stack PFC-demo se gestiona bajo #104. Nunca apuntes
-`SUPABASE_URL` a un proyecto alojado: ambos comandos
-rechazan URLs que no sean HTTP en localhost. Obtén los valores del stack local
-sin imprimirlos en la terminal:
+Inicia primero el stack Compose. Luego, desde `Proyecto/`, carga las claves
+locales en el entorno de la terminal sin imprimirlas y ejecuta las pruebas:
 
-```powershell
-$status = npx supabase status -o env
-$env:SUPABASE_URL = ($status | Where-Object { $_ -match '^API_URL=' }) -replace '^API_URL=', '' -replace '"', ''
-$env:SUPABASE_ANON_KEY = ($status | Where-Object { $_ -match '^ANON_KEY=' }) -replace '^ANON_KEY=', '' -replace '"', ''
-$env:SUPABASE_SERVICE_ROLE_KEY = ($status | Where-Object { $_ -match '^SERVICE_ROLE_KEY=' }) -replace '^SERVICE_ROLE_KEY=', '' -replace '"', ''
+```sh
+set -a
+. ./.env
+set +a
+export SUPABASE_URL="http://localhost:${API_PORT:-54321}"
+export SUPABASE_ANON_KEY="$ANON_KEY"
+export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
 npm run test:integration
 npm run test:e2e
 ```
 
 La clave `service_role` solo se usa desde Node para crear/eliminar fixtures en
-esta instancia local; no es una variable `VITE_`, no se copia a archivos y no
-debe ser una clave de producción. Las pruebas crean usuarios aleatorios,
-comprueban autenticación, RLS y sincronización de progreso, y borran los
-usuarios al terminar. E2E levanta Vite en el puerto 3100; si está ocupado,
-define `$env:E2E_PORT = "3101"` antes de ejecutarlo.
+esta instancia local; no es una variable `VITE_` ni debe ser una clave de
+producción. Las pruebas crean usuarios aleatorios, comprueban autenticación,
+RLS y sincronización de progreso, y borran los usuarios al terminar. E2E levanta
+Vite en el puerto 3100; si está ocupado, define `E2E_PORT=3101`.
 
 Para previsualizar localmente la compilación:
 
-```powershell
+```sh
 npm run preview
 ```
 
@@ -164,21 +142,20 @@ npm run preview
 
 El workflow de GitHub Actions publica
 [`ghcr.io/josephsegura-prog/programa_para_galeano`](https://ghcr.io/josephsegura-prog/programa_para_galeano)
-al hacer push a `main` o
-al crear una etiqueta `v*` (por ejemplo, `v1.0.0`), y solo después de pasar
-lint, tipos, pruebas y build. El job de publicación usa `GITHUB_TOKEN` con
-permiso de escritura de paquetes; las ejecuciones de Pull Request validan el
-código sin publicar imágenes.
+al hacer push a `main` o al crear una etiqueta `v*` (por ejemplo, `v1.0.0`),
+y solo después de pasar lint, tipos, pruebas y build. El job de publicación usa
+`GITHUB_TOKEN` con permiso de escritura de paquetes; las ejecuciones de Pull
+Request validan el código sin publicar.
 
 ## Despliegue en Render
 
 La aplicación está disponible en
 [camino-tactil.onrender.com](https://camino-tactil.onrender.com). El manifiesto
 [`Proyecto/render.yaml`](../render.yaml) configura el servicio web Docker
-`camino-tactil`, con el Dockerfile y el contexto de construcción en
-`Proyecto/`, y despliegues automáticos por cada commit de `main`. El servicio
-usa el plan gratuito de Render de forma predeterminada; puedes cambiarlo en el
-panel si necesitas otro plan.
+`camino-tactil`, con el Dockerfile y el contexto de construcción en `Proyecto/`,
+y despliegues automáticos por cada commit de `main`. El servicio usa el plan
+gratuito de Render de forma predeterminada; puedes cambiarlo en el panel si
+necesitas otro plan.
 
 La creación y autorización externas siguen siendo manuales:
 
@@ -187,15 +164,12 @@ La creación y autorización externas siguen siendo manuales:
 2. En Render, crea un **Blueprint** y selecciona este repositorio, la rama
    `main` y el manifiesto `Proyecto/render.yaml`. Confirma la creación del
    servicio `camino-tactil` y el primer despliegue. El Blueprint no crea ni
-   autoriza la integración de GitHub por ti.
+autoriza la integración de GitHub por ti.
 3. Si la app debe usar Supabase, configura en el panel de Render las variables
    `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con los valores reales del
    proyecto y vuelve a desplegar. Son opcionales: sin ellas, la app arranca en
    modo local. La clave publicable se incrusta en el cliente durante la
    compilación y no es un secreto; nunca configures una clave `service_role`.
-4. No configures `GEMINI_API_KEY` ni `APP_URL` en Render por esta
-   infraestructura: aunque aparecen como ejemplos en `.env.example`, la
-   aplicación actual no los lee.
 
 Cuando Render solicite las variables `sync: false` durante la creación, puedes
 dejarlas vacías si no vas a conectar Supabase y añadirlas después en
