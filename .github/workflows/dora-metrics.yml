@@ -1,0 +1,37 @@
+name: DORA metrics
+
+on:
+  workflow_dispatch:
+    inputs:
+      lookback_days:
+        description: Number of days to include (7-365)
+        required: true
+        default: '30'
+        type: string
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  report:
+    name: Generate delivery metrics
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Generate report from production deployment records
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DORA_LOOKBACK_DAYS: ${{ inputs.lookback_days }}
+        run: node scripts/dora-report.mjs
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dora-report
+          path: dora-report.md
+          if-no-files-found: error
+          retention-days: 30
