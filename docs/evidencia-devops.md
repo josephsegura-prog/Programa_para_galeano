@@ -8,18 +8,21 @@ despliegue de Camino Táctil, junto con los pasos para levantar el entorno local
 | Tema | Evidencia |
 |---|---|
 | Repositorio | [Repositorio público](https://github.com/josephsegura-prog/Programa_para_galeano). |
-| Protección de `main` | Rama protegida: requiere Pull Request, una aprobación, resolución de conversaciones y el check `Lint, types, tests, and build`; los administradores también están sujetos a las reglas. Force-push está habilitado y el borrado está deshabilitado. |
+| Protección de `main` | La configuración de protección de rama y el permiso de force-push se administran en GitHub Settings, no desde este repositorio; deben revisarse allí para confirmar que `main` no permita force-push. |
 | Gestión del proyecto | [GitHub Projects #24](https://github.com/users/josephsegura-prog/projects/24): issues, estados, sprints, asignaciones y etiquetas. La épica [#35](https://github.com/josephsegura-prog/Programa_para_galeano/issues/35) agrupa sub-issues. El campo Sprint organiza el trabajo iterativo y los milestones se gestionan desde GitHub. |
 | Scrum | [Proceso y roles](scrum.md), [plantillas de ceremonias](sprints/plantillas/), [reconstrucciones documentales de Sprints 2 y 3](sprints/reconstrucciones/), [registro de reunión del 3 de diciembre](sprints/reunion-coordinacion-2026-12-03.md) y [línea de tiempo de commits y PR](sprints/linea-tiempo-commits-y-pr.md). |
 | Docker | [Dockerfile](../Proyecto/Dockerfile) y [Compose de la aplicación web](../Proyecto/compose.yaml). El backend y PostgreSQL locales se inician con Supabase CLI y Docker, según la [guía de ejecución](../Proyecto/docs/ejecutar-proyecto.md#backend-y-base-de-datos-locales-con-supabase). |
-| Pruebas | [Pruebas Braille](../Proyecto/src/data/braille.test.ts) y [prueba de geometría táctil](../Proyecto/src/utils/tactileGeometry.test.ts), ejecutadas con Vitest. |
-| CI/CD | [Workflow de GitHub Actions](https://github.com/josephsegura-prog/Programa_para_galeano/blob/main/.github/workflows/ci.yml) y [ejecuciones](https://github.com/josephsegura-prog/Programa_para_galeano/actions). El workflow ejecuta lint, comprobación de tipos, pruebas y build; después publica la imagen en pushes a `main` y etiquetas `v*`. |
+| Pruebas | Pruebas unitarias con Vitest para Braille, progreso sin conexión y geometría táctil. Aún no hay medición de cobertura, integración con Supabase ni pruebas E2E. |
+| CI/CD | [Workflows de GitHub Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions): lint, tipos, pruebas, build, aplicación y lint de migraciones de Supabase; publicación en GHCR solo después de validar. Los tags `vX.Y.Z` deben coincidir con `Proyecto/package.json` y generan una versión de GitHub con notas automáticas. Render espera que pasen los checks antes de desplegar. |
+| Seguridad automatizada | Dependabot para npm y GitHub Actions, CodeQL para JavaScript/TypeScript y Trivy para escanear la imagen del contenedor en PR y pushes a `main`. |
+| Pull requests | [Plantilla](../.github/pull_request_template.md) con issue relacionada, evidencia de pruebas y lista de verificación. |
 | Registro de contenedores | [Imagen de producción en GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano). |
 | Producción | [Aplicación en Render](https://camino-tactil.onrender.com/) y [manifiesto](../Proyecto/render.yaml). |
 
-Con Vitest validamos la codificación Braille, la conversión de celdas y la
-extracción de puntos táctiles de líneas. Consultamos el workflow para mostrar
-los resultados de lint, tipos, pruebas y build de cada ejecución.
+Con Vitest validamos la codificación Braille, la conversión de celdas, el
+progreso sin conexión y la extracción de puntos táctiles de líneas. El CI
+también reinicia la base local desde sus migraciones antes de validarla. Aún
+faltan pruebas de integración con Supabase, E2E y medición de cobertura.
 
 ## Demostrar la aplicación y Supabase locales
 
