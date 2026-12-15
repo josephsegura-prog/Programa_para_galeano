@@ -7,7 +7,7 @@ services:
     plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    autoDeployTrigger: commit
+    autoDeployTrigger: checksPass
     healthCheckPath: /
     envVars:
       - key: VITE_SUPABASE_URL

@@ -43,7 +43,8 @@ cd Proyecto
 docker compose up --build -d
 ```
 
-La aplicación quedará disponible en [http://localhost:3000](http://localhost:3000).
+La aplicación quedará disponible en [http://localhost:3000](http://localhost:3000)
+y el healthcheck de Compose indicará si Nginx responde.
 Para consultar el estado y los registros:
 
 ```bash
@@ -51,15 +52,17 @@ docker compose ps
 docker compose logs -f
 ```
 
-Detén el servicio con:
+Sin `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`, la app mantiene el modo
+local independiente. Para iniciar además Auth, PostgREST y PostgreSQL locales
+mediante Supabase CLI, consulta el issue
+[#104](https://github.com/josephsegura-prog/Programa_para_galeano/issues/104),
+que cubre la integración local de Compose.
+
+Detén solo la aplicación con:
 
 ```bash
 docker compose down
 ```
-
-Este Compose levanta la aplicación web. Para ejecutar también PostgreSQL y los
-servicios locales de Supabase en Docker, sigue la
-[guía de stack local](Proyecto/docs/ejecutar-proyecto.md#backend-y-base-de-datos-locales-con-supabase).
 
 La configuración y variables opcionales están descritas en
 [`Proyecto/docs/ejecutar-proyecto.md`](Proyecto/docs/ejecutar-proyecto.md).
