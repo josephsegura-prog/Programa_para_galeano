@@ -41,6 +41,9 @@ set +a
 curl --fail --header "apikey: $ANON_KEY" http://localhost:54321/auth/v1/health
 ```
 
+El puerto de la app es `3000` por defecto. Si ya está ocupado, cambia
+`APP_PORT` en `.env` y usa ese puerto para abrirla.
+
 `docker compose up -d` construye la app y las imágenes locales de configuración
 si hace falta. `docker compose ps` muestra los servicios en ejecución; usa
 `docker compose ps --all` para ver también `migrator` como `Exited (0)`. Las
@@ -65,7 +68,12 @@ docker compose down
 
 Para eliminar también todos los datos locales de la DB, ejecuta
 `docker compose down --volumes`. Si agregas migraciones mientras los servicios
-siguen activos, vuelve a ejecutarlas con `docker compose run --rm migrator`.
+siguen activos, reconstruye la imagen que las empaqueta y aplícalas:
+
+```sh
+docker compose build migrator
+docker compose run --rm migrator
+```
 
 ## Supabase en línea y trabajo offline
 
