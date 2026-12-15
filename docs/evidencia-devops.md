@@ -42,7 +42,7 @@ separado las evidencias Scrum listadas debajo.
 | Pipeline de CI/CD con GitHub Actions | 15 % | [Workflows y ejecuciones](https://github.com/josephsegura-prog/Programa_para_galeano/actions), especialmente CI para PR y push a `main`, y publicación condicionada a validaciones. | Abrir una ejecución exitosa y recorrer sus jobs; un job omitido no equivale a un check aprobado. |
 | Validación del código con Linter | 10 % | Job `Lint, types, tests, and build` en [GitHub Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions) y comando `npm run lint` en `Proyecto/`. | Ejecutar y mostrar el resultado real del run seleccionado. |
 | Pruebas automáticas | 15 % | En `Proyecto/`: `npm test` y `npm run test:coverage`. En Actions, mostrar el artefacto de cobertura, integración y E2E con Supabase local aislado. | La cobertura corresponde al alcance unitario medido, no a cobertura global; las pruebas integrales se muestran con el run CI. |
-| Despliegue en GHCR | 10 % ([#112](https://github.com/josephsegura-prog/Programa_para_galeano/issues/112)) | [Release v1.0.0](https://github.com/josephsegura-prog/Programa_para_galeano/releases/tag/v1.0.0), [paquete GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano) y comandos `docker pull`/`docker run` del guion. | La imagen `v1.0.0` está publicada y probada. El alias `1.0.0` que pide #112 se publicará al integrar el workflow y empujar el tag Git `1.0.0`. |
+| Despliegue en GHCR | 10 % ([#112](https://github.com/josephsegura-prog/Programa_para_galeano/issues/112)) | [Release v1.0.0](https://github.com/josephsegura-prog/Programa_para_galeano/releases/tag/v1.0.0), [paquete GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano) y comandos `docker pull`/`docker run` del guion. | La imagen `v1.0.0` está publicada; el pull, el arranque y HTTP 200 se verificaron en el puerto del host `3001`. |
 | Producción en Render | 20 % | [Sitio en Render](https://camino-tactil.onrender.com/) y [manifiesto](../Proyecto/render.yaml), con `autoDeployTrigger: checksPass`. | Abrir unos minutos antes; el plan gratuito puede tardar en despertar. Comprobar HTTP y apariencia el día de la sustentación. |
 
 ### Evidencias Scrum complementarias
@@ -92,13 +92,13 @@ instalados. Ejecutar desde la raíz clonada del repositorio:
    migraciones y usa datos temporales. No copiar claves ni apuntar las pruebas
    a un proyecto Supabase alojado.
 
-3. **Mostrar CI y GHCR:** abrir [Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions), seleccionar el run asociado al commit integrado y enseñar los checks y el artefacto de cobertura. Abrir la [release v1.0.0](https://github.com/josephsegura-prog/Programa_para_galeano/releases/tag/v1.0.0) y la [imagen GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano). La imagen escucha internamente en el puerto `10000` (`EXPOSE 10000` en el Dockerfile); mapearla a `3001` en el host para no chocar con Compose. El alias `1.0.0` estará disponible después de integrar el workflow y empujar el tag Git homónimo; hasta entonces, el tag publicado y probado es `v1.0.0`:
+3. **Mostrar CI y GHCR:** abrir [Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions), seleccionar el run asociado al commit integrado y enseñar los checks y el artefacto de cobertura. Abrir la [release v1.0.0](https://github.com/josephsegura-prog/Programa_para_galeano/releases/tag/v1.0.0) y la [imagen GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano). La imagen escucha internamente en el puerto `10000` (`EXPOSE 10000` en el Dockerfile); mapearla a `3001` en el host para no chocar con Compose:
 
    ```bash
-   docker pull ghcr.io/josephsegura-prog/programa_para_galeano:1.0.0
+   docker pull ghcr.io/josephsegura-prog/programa_para_galeano:v1.0.0
    docker run --rm --detach --name camino-tactil-v1 \
      --publish 3001:10000 \
-     ghcr.io/josephsegura-prog/programa_para_galeano:1.0.0
+     ghcr.io/josephsegura-prog/programa_para_galeano:v1.0.0
    curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:3001/
    docker stop camino-tactil-v1
    ```
