@@ -115,7 +115,7 @@ export const PRE_BRAILLE_BASE: UnitDef[] = [
   ),
   ejercicio(
     '1.2',
-    'Uno, dos y tres puntos',
+    'Te amamos profe',
     'Sentir que un signo puede tener 1, 2 o 3 puntos y contarlos.',
     ['Hoja braille del ejercicio 1.2', 'Objetos reales para contar'],
     [
