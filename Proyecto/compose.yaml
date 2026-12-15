@@ -129,7 +129,7 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - curl -sSfL --head -o /dev/null -H "Authorization: Bearer ${ANON_KEY}" http://localhost:4000/api/tenants/realtime-dev/health
+        - 'curl -sSfL --head -o /dev/null -H "Authorization: Bearer ${ANON_KEY}" http://localhost:4000/api/tenants/realtime-dev/health'
       interval: 30s
       timeout: 5s
       retries: 3
@@ -175,7 +175,7 @@ services:
     command:
       - sh
       - -ec
-      - npx --yes supabase@3.5.0 --workdir /workspace migration up "--remote=${SUPABASE_DB_URL}" --yes
+      - 'npx --yes supabase@3.5.0 --workdir /workspace migration up "--remote=$${SUPABASE_DB_URL}" --yes'
 
   kong:
     image: kong/kong:3.9.5
