@@ -31,20 +31,28 @@ responsables y credenciales aprobadas; los pasos requeridos están en el
 
 ## Mapa de criterios y evidencias para la sustentación
 
-Los únicos porcentajes localizados en las issues del proyecto son los de
-Docker/Compose, GHCR y GitHub Projects. Los porcentajes de los demás criterios
-deben contrastarse con la rúbrica oficial del curso antes de presentar la tabla
-como completa; no se estiman ni se inventan.
+Los ocho criterios puntuados suman 100 %. La rúbrica también evalúa por
+separado las evidencias Scrum listadas debajo.
 
-| Criterio | Peso confirmado | Evidencia para mostrar | Estado y límite |
+| Criterio | Peso | Evidencia para mostrar | Estado y límite |
 |---|---:|---|---|
-| Docker y Docker Compose | 20 % ([#104](https://github.com/josephsegura-prog/Programa_para_galeano/issues/104)) | [Compose](../Proyecto/compose.yaml), [Dockerfile](../Proyecto/Dockerfile) y `docker compose up --build -d` desde `Proyecto/`. Capturar `docker compose ps` y HTTP 200 de la app. | Parcial: Compose actualmente inicia solo la app. Backend, PostgreSQL, migraciones y prueba Linux/WSL siguen pendientes en #104; no presentarlos como terminados. |
-| Publicación en GHCR | 10 % ([#112](https://github.com/josephsegura-prog/Programa_para_galeano/issues/112)) | [Workflow CI](../.github/workflows/ci.yml), [paquete GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano) y [releases](https://github.com/josephsegura-prog/Programa_para_galeano/releases). | La versión 1.0.0 ya está en `package.json`; #112 continúa abierta. Al verificar esta guía no aparecía una release v1.0.0; no presentarla como publicada hasta comprobar el tag, release e imagen versionada. |
-| GitHub Projects | 5 % ([#113](https://github.com/josephsegura-prog/Programa_para_galeano/issues/113)) | [Project del equipo](https://github.com/users/josephsegura-prog/projects/24): filtrar Sprint 4 y mostrar estado, responsable, Story Points, etiquetas y milestone. | En curso: #113 está abierta; mostrar solo los campos que ya estén comprobados en el tablero. |
-| CI/CD y despliegue en Render | Por confirmar en la rúbrica oficial | [CI de GitHub Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions), [configuración Render](../Proyecto/render.yaml) y [sitio desplegado](https://camino-tactil.onrender.com/). | CI y `checksPass` están configurados. Render puede tardar en despertar; comprobar la respuesta el día de la presentación y no afirmar despliegues no verificados. |
-| Pruebas y cobertura | Por confirmar en la rúbrica oficial | En `Proyecto/`: `npm test` y `npm run test:coverage`. En Actions, abrir el workflow y su artefacto de cobertura. Para integración y E2E, mostrar el resultado de CI que inicia Supabase local y usa datos temporales. | La cobertura reportada corresponde al alcance unitario medido, no a cobertura global. |
-| Seguridad automatizada | Por confirmar en la rúbrica oficial | Workflows [CodeQL](../.github/workflows/codeql.yml), [escaneo de contenedor](../.github/workflows/container-security.yml) y [Dependabot](../.github/dependabot.yml). | Mostrar resultados reales de Actions para el commit correspondiente; un job omitido no equivale a un análisis aprobado. |
-| Scrum y documentación | Por confirmar en la rúbrica oficial | [Proceso Scrum](scrum.md), [actas y registros](sprints/) y Project del equipo. | No afirmar asistencia, acuerdos ni ceremonias más allá de lo registrado en actas confirmadas. |
+| Repositorio en GitHub | 5 % | [Repositorio público](https://github.com/josephsegura-prog/Programa_para_galeano), historial de commits y PRs. | Mostrar la estructura, el historial y los cambios revisados mediante PR. |
+| Docker y Docker Compose en Linux/WSL | 20 % ([#104](https://github.com/josephsegura-prog/Programa_para_galeano/issues/104)) | [Compose](../Proyecto/compose.yaml), [Dockerfile](../Proyecto/Dockerfile) y `docker compose up --build -d` desde `Proyecto/`. Capturar `docker compose ps` y HTTP 200 de la app. | Parcial hasta validar #104 en Linux/WSL: Compose actualmente inicia solo la app, no el backend/PostgreSQL local. No presentar esa parte como terminada. |
+| GitHub Projects | 5 % ([#113](https://github.com/josephsegura-prog/Programa_para_galeano/issues/113)) | [Project del equipo](https://github.com/users/josephsegura-prog/projects/24): filtrar Sprint 4 y mostrar estado, responsable, Story Points, etiquetas y milestone. | Mostrar los campos que estén efectivamente actualizados en el tablero. |
+| Pipeline de CI/CD con GitHub Actions | 15 % | [Workflows y ejecuciones](https://github.com/josephsegura-prog/Programa_para_galeano/actions), especialmente CI para PR y push a `main`, y publicación condicionada a validaciones. | Abrir una ejecución exitosa y recorrer sus jobs; un job omitido no equivale a un check aprobado. |
+| Validación del código con Linter | 10 % | Job `Lint, types, tests, and build` en [GitHub Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions) y comando `npm run lint` en `Proyecto/`. | Ejecutar y mostrar el resultado real del run seleccionado. |
+| Pruebas automáticas | 15 % | En `Proyecto/`: `npm test` y `npm run test:coverage`. En Actions, mostrar el artefacto de cobertura, integración y E2E con Supabase local aislado. | La cobertura corresponde al alcance unitario medido, no a cobertura global; las pruebas integrales se muestran con el run CI. |
+| Despliegue en GHCR | 10 % ([#112](https://github.com/josephsegura-prog/Programa_para_galeano/issues/112)) | [Release v1.0.0](https://github.com/josephsegura-prog/Programa_para_galeano/releases/tag/v1.0.0), [paquete GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano) y comandos `docker pull`/`docker run` del guion. | Tag `v1.0.0` publicado; el ensayo confirma el pull y la respuesta HTTP. |
+| Producción en Render | 20 % | [Sitio en Render](https://camino-tactil.onrender.com/) y [manifiesto](../Proyecto/render.yaml), con `autoDeployTrigger: checksPass`. | Abrir unos minutos antes; el plan gratuito puede tardar en despertar. Comprobar HTTP y apariencia el día de la sustentación. |
+
+### Evidencias Scrum complementarias
+
+| Aspecto | Evidencia | Estado |
+|---|---|---|
+| Planning del Sprint 4 | Acta en [PR #117](https://github.com/josephsegura-prog/Programa_para_galeano/pull/117). | Aprobada; sigue el proceso de merge. La corrección de cronología se registrará con datos confirmados por el equipo. |
+| Review y Retrospectiva del Sprint 4 | [Issue #114](https://github.com/josephsegura-prog/Programa_para_galeano/issues/114) y sus PRs de actas. | Registrar después de las ceremonias lo que realmente ocurra el 16 y 17 de diciembre; no anticipar acuerdos ni resultados. |
+| Registro de reuniones | [Registro de coordinación](sprints/reunion-coordinacion-2026-12-03.md) y actas correspondientes al Sprint 4. | Usar los registros de reuniones realizadas; el timebox del sprint por sí solo no prueba asistencia o acuerdos. |
+| Roles de Product Owner y Scrum Master | [Issue #115](https://github.com/josephsegura-prog/Programa_para_galeano/issues/115) e informes del equipo en `docs/sprints/`. | Los informes de roles siguen pendientes; enlazarlos aquí cuando se integren. |
 
 ## Guion de demo en Linux o WSL
 
@@ -84,9 +92,20 @@ instalados. Ejecutar desde la raíz clonada del repositorio:
    migraciones y usa datos temporales. No copiar claves ni apuntar las pruebas
    a un proyecto Supabase alojado.
 
-3. **Mostrar CI y publicación:** abrir [Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions), seleccionar el run asociado al commit integrado y enseñar los checks y el artefacto de cobertura. Abrir la [imagen GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano). Mostrar `v1.0.0` únicamente después de verificar que existen el tag, el release y la imagen versionada.
+3. **Mostrar CI y GHCR:** abrir [Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions), seleccionar el run asociado al commit integrado y enseñar los checks y el artefacto de cobertura. Abrir la [release v1.0.0](https://github.com/josephsegura-prog/Programa_para_galeano/releases/tag/v1.0.0) y la [imagen GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano). La imagen escucha internamente en el puerto `10000` (`EXPOSE 10000` en el Dockerfile); mapearla a `3001` en el host para no chocar con Compose:
 
-4. **Mostrar Render:** abrir [camino-tactil.onrender.com](https://camino-tactil.onrender.com/) unos minutos antes de la sustentación para que el servicio gratuito despierte; confirmar que carga y advertir que Render puede tardar en activarse tras inactividad.
+   ```bash
+   docker pull ghcr.io/josephsegura-prog/programa_para_galeano:v1.0.0
+   docker run --rm --detach --name camino-tactil-v1 \
+     --publish 3001:10000 \
+     ghcr.io/josephsegura-prog/programa_para_galeano:v1.0.0
+   curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:3001/
+   docker stop camino-tactil-v1
+   ```
+
+   Abrir [http://localhost:3001](http://localhost:3001) para mostrar la versión publicada.
+
+4. **Mostrar Render y la app:** abrir [camino-tactil.onrender.com](https://camino-tactil.onrender.com/) unos minutos antes de la sustentación para que el servicio gratuito despierte; confirmar que carga y advertir que Render puede tardar en activarse tras inactividad. Para Galeano, enfocar la demo de la app en su aspecto visual.
 
 5. **Cerrar el entorno local:** al terminar la demostración de la app, ejecutar desde `Proyecto/`:
 
