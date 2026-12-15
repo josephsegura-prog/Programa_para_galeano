@@ -36,7 +36,7 @@ no conflictivos se conservan. Cuentas, contraseñas, roles y vínculos de aulas
 no se crean ni se sincronizan offline. La cola pertenece a ese navegador y
 dispositivo; no depende del Supabase local de Docker.
 
-## Ejecución con Docker Compose
+## Ejecución solo de la aplicación con Docker Compose
 
 Desde la raíz del repositorio, cambia a `Proyecto/` (donde están
 `compose.yaml` y `Dockerfile`) y arranca el contenedor de la aplicación:
@@ -47,9 +47,10 @@ docker compose up --build -d
 ```
 
 Abre [http://localhost:3000](http://localhost:3000). Para ver el estado y los
-logs, ejecuta `docker compose ps` y `docker compose logs -f app`. Este Compose
-inicia solo la aplicación web: no inicia PostgreSQL ni los servicios de
-Supabase. Elige uno de los dos backends descritos abajo antes de construirla.
+logs, ejecuta `docker compose ps` y `docker compose logs -f app`. La aplicación
+tiene un healthcheck HTTP y puede ejecutarse sola: sin configuración de
+Supabase conserva el modo local independiente. Para usar Auth, PostgREST y
+PostgreSQL locales, inicia el stack PFC-demo descrito abajo.
 
 Compose lee el archivo `Proyecto/.env` o las variables del proceso; no carga
 `.env.local` automáticamente. Los valores `VITE_` se incorporan al JavaScript
@@ -58,95 +59,76 @@ un secreto; nunca pongas una clave `secret` o `service_role` en una variable
 `VITE_`, Git o la imagen. Los archivos `.env*` están excluidos de Git y del
 contexto Docker.
 
-## Pruebas con Supabase local en Docker (opcional)
+## Stack local PFC-demo
 
 Supabase CLI inicia en Docker los servicios que usa la aplicación (Auth,
-PostgREST, Realtime, Storage, Edge Runtime y PostgreSQL). Docker Compose se usa
-solo para la aplicación; no conectes la app a un PostgreSQL independiente.
-La analítica local está desactivada porque su contenedor Vector requiere acceso
-a la API Docker del host y no es necesaria para ejecutar la aplicación.
-La configuración usa el proyecto local aislado `PFC-demo`, por lo que sus
-contenedores y volúmenes no reutilizan los datos de otro proyecto local.
-Ejecuta estos comandos desde la carpeta `Proyecto/`, que contiene `compose.yaml`,
-`Dockerfile` y `supabase/`:
+PostgREST y PostgreSQL); no conectes la app a un PostgreSQL independiente.
+Docker Compose sirve la aplicación y su healthcheck. La analítica local está
+desactivada porque no es necesaria para ejecutar la aplicación.
+La configuración usa el proyecto local aislado `PFC-demo`. El script
+`Proyecto/scripts/pfc-demo.ps1` coordina Supabase CLI y Compose, no crea una
+base separada y limita los cambios a los proyectos `PFC-demo` y `pfc-demo`.
+Los puertos son 54321 (API), 54322 (PostgreSQL) y 3100 (app), y el volumen se
+llama `supabase_db_PFC-demo`. Desde PowerShell:
 
 1. Comprueba Docker y los recursos existentes sin detenerlos:
 
    ```powershell
+   Set-Location Proyecto
+   docker info --format '{{.ServerVersion}}'
    docker ps --all --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
    Get-NetTCPConnection -State Listen |
      Where-Object LocalPort -in @(3000, 3100, 54321, 54322, 54323, 54324, 54327)
    ```
 
-   Si el puerto 3100 está ocupado, elige otro puerto libre y reemplázalo en los
-   siguientes comandos y en `supabase/config.jsonc` (incluidos los redirects de
-   Auth). No uses `docker compose down` ni `supabase stop --all`, porque podrían
-   afectar servicios ajenos.
+   Si Docker no responde o un puerto está ocupado, detente y resuelve el
+   conflicto sin parar ni renombrar recursos ajenos. El script comprueba Docker
+   antes de iniciar servicios.
 
-2. Crea un archivo de entorno exclusivo para la prueba local. Se conserva
-   `.env` si ya existe. Configura la URL local antes de iniciar la app:
+2. Inicia el backend CLI local y la app Compose:
 
    ```powershell
-   Copy-Item .env.example .env.demo
-   $lines = Get-Content .env.demo |
-     Where-Object { $_ -notmatch '^VITE_SUPABASE_URL=|^VITE_SUPABASE_ANON_KEY=' }
-   $lines + "VITE_SUPABASE_URL=http://127.0.0.1:54321" +
-     "VITE_SUPABASE_ANON_KEY=" | Set-Content .env.demo
+   .\scripts\pfc-demo.ps1 -Action Start
    ```
 
-3. Inicia Supabase. El primer arranque crea el volumen aislado
-   `supabase_db_PFC-demo` y aplica automáticamente las migraciones de
-   `supabase/migrations`:
+   El script inicia Supabase CLI y luego ejecuta
+   `docker compose -p pfc-demo --env-file .env.demo up --build -d`. Consulta
+   `supabase status` de forma silenciosa y crea `.env.demo` con `APP_PORT=3100`,
+   `VITE_SUPABASE_URL` local y solo la clave pública local. El archivo está
+   excluido de Git y del contexto Docker; nunca uses una clave alojada,
+   `secret` o `service_role` en variables `VITE_`, Compose, Dockerfile o la
+   imagen.
+
+3. Verifica los servicios y datos del entorno:
 
    ```powershell
-   npx supabase start
+   .\scripts\pfc-demo.ps1 -Action Verify
    ```
 
-   Extrae únicamente la clave publicable/anon local a `.env.demo`, sin mostrar
-   ninguna clave en la terminal:
+   Se validan `docker compose config`, los healthchecks de app y base de datos,
+   los contenedores CLI de PostgreSQL/Auth/PostgREST/Kong, `pg_isready`, las
+   migraciones en la base local, los endpoints de Auth y PostgREST y la app con
+   su configuración runtime. Para ver la app:
 
    ```powershell
-   $status = npx supabase status -o env
-   $anonKey = ($status | Where-Object {
-     $_ -match '^ANON_KEY='
-   }) -replace '^ANON_KEY=', ''
-   if (-not $anonKey) {
-     $anonKey = ($status | Where-Object {
-       $_ -match '^PUBLISHABLE_KEY='
-     }) -replace '^PUBLISHABLE_KEY=', ''
-   }
-   if (-not $anonKey) {
-     throw "No se encontró una clave local publicable/anon."
-   }
-   $lines = Get-Content .env.demo |
-     Where-Object { $_ -notmatch '^VITE_SUPABASE_ANON_KEY=' }
-   $lines + "VITE_SUPABASE_ANON_KEY=$anonKey" | Set-Content .env.demo
+   docker compose -p pfc-demo --env-file .env.demo ps
+   Invoke-WebRequest -Uri "http://127.0.0.1:3100/" -UseBasicParsing
    ```
 
-   No uses ni copies una clave `secret`/`service_role`. La URL de la API local
-   que usa el navegador es `http://127.0.0.1:54321`.
-   Esta configuración es una prueba aislada: no replica ni sincroniza los datos
-   con el proyecto alojado.
-
-4. Construye e inicia la aplicación con un proyecto Compose separado y el puerto
-   alternativo 3100:
+4. Si necesitas ejecutar manualmente Compose después de `Start`:
 
    ```powershell
-   $env:APP_PORT = "3100"
+   docker compose -p pfc-demo --env-file .env.demo config --quiet
    docker compose -p pfc-demo --env-file .env.demo up --build -d
    ```
 
-   Abre [http://127.0.0.1:3100](http://127.0.0.1:3100). La app usa
-   `127.0.0.1:54321` para llegar a Supabase publicado en el host.
+   Abre [http://127.0.0.1:3100](http://127.0.0.1:3100). La app lee la API local
+   publicada en el host en `http://127.0.0.1:54321`; sin backend configurado,
+   `docker compose up --build -d` sigue sirviendo la app sola en el puerto 3000.
 
-   `VITE_SUPABASE_ANON_KEY` es una clave pública para el cliente. La imagen se
-   construye sin claves; el contenedor genera `env-config.js` al iniciar con los
-   valores runtime de Compose. No pongas secretos ni una clave `service_role`
-   en variables `VITE_`, `.env.example`, Git o la imagen. `.env.demo` está
-   excluido de Git y del contexto de construcción.
-
-5. Verifica la configuración, los servicios, PostgreSQL, las migraciones y la
-   respuesta HTTP:
+5. Si ejecutas las comprobaciones a mano, revisa los resultados siguientes.
+   `.\scripts\pfc-demo.ps1 -Action Verify` también las valida y falla ante una
+   condición incorrecta:
 
    ```powershell
    docker compose -p pfc-demo --env-file .env.demo config --quiet
@@ -176,25 +158,33 @@ Ejecuta estos comandos desde la carpeta `Proyecto/`, que contiene `compose.yaml`
    }
    ```
 
-   El resultado esperado es: Compose válido, contenedor `app` en ejecución,
-   servicios Supabase con estado `Up`/`healthy`, PostgreSQL informa `accepting
-   connections`, las cinco migraciones aparecen aplicadas, Auth responde `200`,
-   el contenedor sirve la URL local de Supabase mediante `env-config.js` y la
-   aplicación responde `200`. `npx supabase migration list` no debe imprimir
-   claves.
+   Se espera Compose válido, app y Postgres saludables, servicios CLI de Auth,
+   PostgREST y Kong activos, todas las migraciones aplicadas, endpoints de Auth
+   y PostgREST HTTP 200, app HTTP 200 y URL/clave pública local presentes en
+   `/env-config.js`. El verificador no imprime claves.
 
-6. Detén únicamente los servicios creados por esta demostración y conserva sus
-   volúmenes:
+6. Detén únicamente los servicios de PFC-demo y conserva sus datos:
+
+   ```powershell
+   .\scripts\pfc-demo.ps1 -Action Stop
+   ```
+
+   Equivalentemente:
 
    ```powershell
    docker compose -p pfc-demo --env-file .env.demo down
    npx supabase stop --project-id PFC-demo
-   Remove-Item .env.demo
    ```
 
-   No uses `docker compose down -v`, `npx supabase stop --no-backup` ni
-   `npx supabase stop --all`: esos comandos pueden eliminar datos o detener
-   recursos ajenos.
+   Para eliminar irreversiblemente solo el volumen local del proyecto demo:
+
+   ```powershell
+   .\scripts\pfc-demo.ps1 -Action Clean
+   ```
+
+   `Clean` limita `docker compose down` al proyecto `pfc-demo` y ejecuta
+   `npx supabase stop --project-id PFC-demo --no-backup`. Nunca uses `supabase
+   stop --all` ni borres volúmenes por comodines.
 
 Si solo quieres ejecutar la app sin backend, `npm run dev` conserva el modo
 local independiente que guarda el progreso en el navegador. Para probar
