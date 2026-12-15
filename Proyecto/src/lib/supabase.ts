@@ -1,7 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
-const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
+const runtimeConfig = window.__SUPABASE_CONFIG__;
+const supabaseUrl =
+  runtimeConfig?.VITE_SUPABASE_URL?.trim() ||
+  import.meta.env.VITE_SUPABASE_URL?.trim() ||
+  '';
+const supabaseKey =
+  runtimeConfig?.VITE_SUPABASE_ANON_KEY?.trim() ||
+  import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ||
+  '';
 let validSupabaseUrl = false;
 
 if (supabaseUrl) {

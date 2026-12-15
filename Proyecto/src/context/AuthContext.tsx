@@ -15,6 +15,7 @@ import {
   supabase,
   supabaseConfigurationError,
 } from '../lib/supabase';
+import { isNetworkFailure } from '../lib/offlineProgress';
 
 export interface AuthProfile {
   id: string;
@@ -52,6 +53,49 @@ function isRole(value: unknown): value is RolUsuario {
   );
 }
 
+function cachedProfileKey(userId: string): string {
+  return `ct-auth-profile:${userId}`;
+}
+
+function readCachedProfile(userId: string): AuthProfile | null {
+  try {
+    const stored = localStorage.getItem(cachedProfileKey(userId));
+    if (!stored) return null;
+
+    const value: unknown = JSON.parse(stored);
+    if (!value || typeof value !== 'object') return null;
+    const cached = value as Partial<AuthProfile>;
+    if (
+      cached.id !== userId ||
+      !isRole(cached.role) ||
+      (cached.displayName !== null &&
+        typeof cached.displayName !== 'string')
+    ) {
+      return null;
+    }
+
+    return {
+      id: cached.id,
+      role: cached.role,
+      displayName: cached.displayName,
+    };
+  } catch (error) {
+    console.error('Could not read the cached authentication profile:', error);
+    return null;
+  }
+}
+
+function cacheProfile(profile: AuthProfile): void {
+  try {
+    localStorage.setItem(
+      cachedProfileKey(profile.id),
+      JSON.stringify(profile)
+    );
+  } catch (error) {
+    console.error('Could not cache the authentication profile:', error);
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
@@ -81,6 +125,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       }
 
       setLoading(true);
+      if (!navigator.onLine) {
+        const cached = readCachedProfile(nextSession.user.id);
+        if (cached) {
+          setProfile(cached);
+          setLoading(false);
+          return;
+        }
+        setProfileError(
+          'No hay Internet y este dispositivo no tiene un perfil guardado. Conéctate una vez para habilitar el acceso offline.'
+        );
+        setLoading(false);
+        return;
+      }
+
       try {
         const { data, error } = await client
           .from('profiles')
@@ -91,9 +149,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         if (!active || requestId !== requestIdRef.current) return;
 
         if (error) {
-          setProfileError(
-            'No se pudo cargar tu rol. Verifica que la migración de Supabase esté aplicada y vuelve a iniciar sesión.'
-          );
+          const cached = isNetworkFailure(error)
+            ? readCachedProfile(nextSession.user.id)
+            : null;
+          if (cached) setProfile(cached);
+          else {
+            setProfileError(
+              'No se pudo cargar tu rol. Verifica que la migración de Supabase esté aplicada y vuelve a iniciar sesión.'
+            );
+          }
         } else if (!data) {
           setProfileError(
             'Tu cuenta todavía no tiene un rol asignado. Pídele al administrador que configure tu perfil.'
@@ -103,16 +167,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
             'El rol de esta cuenta no es válido. Pídele al administrador que lo revise.'
           );
         } else {
-          setProfile({
+          const nextProfile = {
             id: data.id,
             role: data.role,
             displayName: data.display_name,
-          });
+          };
+          setProfile(nextProfile);
+          cacheProfile(nextProfile);
         }
         setLoading(false);
-      } catch {
+      } catch (error) {
         if (!active || requestId !== requestIdRef.current) return;
-        setProfileError('No se pudo cargar el perfil por un error de conexión.');
+        const cached = isNetworkFailure(error)
+          ? readCachedProfile(nextSession.user.id)
+          : null;
+        if (cached) setProfile(cached);
+        else
+          setProfileError(
+            'No se pudo cargar el perfil por un error de conexión.'
+          );
         setLoading(false);
       }
     };
@@ -130,6 +203,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         if (!active) return;
         if (signingOutRef.current && data.session) return;
         if (error) {
+          if (data.session && isNetworkFailure(error)) {
+            void loadProfile(data.session);
+            return;
+          }
           setProfileError('No se pudo restaurar la sesión. Inicia sesión otra vez.');
           setLoading(false);
           return;

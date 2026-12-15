@@ -5,6 +5,14 @@ import { GEO, H, NUMS, W } from '../data/curriculum';
 import { UnitDef } from '../types/camino';
 import { hablar, SON, tono } from '../utils/audio';
 
+const DIR_NAMES = Object.keys(GEO.direcciones.o);
+const DIR_TEXTS: Record<string, string> = {
+  arriba: '¡Sube! Hacia ARRIBA.',
+  abajo: '¡Baja! Hacia ABAJO.',
+  izquierda: 'Hacia la IZQUIERDA.',
+  derecha: 'Hacia la DERECHA.',
+};
+
 interface InteractivePlateProps {
   unit: UnitDef;
 }
@@ -316,26 +324,18 @@ export const InteractivePlate: React.FC<InteractivePlateProps> = ({ unit }) => {
   };
 
   // Direcciones juego handlers
-  const dirNames = Object.keys(GEO.direcciones.o);
-  const dirTexts: Record<string, string> = {
-    arriba: '¡Sube! Hacia ARRIBA.',
-    abajo: '¡Baja! Hacia ABAJO.',
-    izquierda: 'Hacia la IZQUIERDA.',
-    derecha: 'Hacia la DERECHA.',
-  };
-
   const lanzarNuevaOrden = useCallback(
     (ordenActual: string[]) => {
       let pool = ordenActual.slice();
       if (!pool.length) {
-        pool = [...dirNames, ...dirNames].sort(() => Math.random() - 0.5);
+        pool = [...DIR_NAMES, ...DIR_NAMES].sort(() => Math.random() - 0.5);
       }
       const next = pool.pop()!;
       setDirOrden(pool);
       setDirActual(next);
-      decir(dirTexts[next]);
+      decir(DIR_TEXTS[next]);
     },
-    [decir, dirNames]
+    [decir]
   );
 
   const responderDireccion = useCallback(
@@ -364,7 +364,7 @@ export const InteractivePlate: React.FC<InteractivePlateProps> = ({ unit }) => {
       } else {
         SON.mal();
         decir(
-          `Ese es ${k}. Vuelve al centro e intenta de nuevo: ${dirTexts[dirActual]}`,
+          `Ese es ${k}. Vuelve al centro e intenta de nuevo: ${DIR_TEXTS[dirActual]}`,
           'mal'
         );
       }

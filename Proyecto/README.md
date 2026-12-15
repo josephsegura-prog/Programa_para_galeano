@@ -28,9 +28,12 @@ publishes the production image to GHCR.
 
 ## Inicio de sesión y roles (primera etapa)
 
-La app conserva el modo local mientras no se configuren las variables de
-Supabase. Al configurar Supabase, muestra el inicio de sesión y no carga los
-perfiles ni el progreso local del navegador.
+La aplicación usa el proyecto Supabase configurado como fuente principal. Si se
+pierde Internet después de iniciar sesión y cargar los datos en ese navegador,
+guarda offline el progreso, las notas del docente y los cambios del currículo;
+los sincroniza al recuperar conexión. Las cuentas, contraseñas, roles y aulas
+no se sincronizan offline. Sin variables de Supabase, permanece el modo local
+independiente del navegador.
 
 1. Crea un proyecto de Supabase y copia `.env.example` como `.env.local`.
 2. Completa `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en `.env.local`.

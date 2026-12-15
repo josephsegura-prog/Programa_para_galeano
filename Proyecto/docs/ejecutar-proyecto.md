@@ -17,8 +17,24 @@ npm run dev
 Abre [http://localhost:3000](http://localhost:3000) en el navegador. Para detener
 el servidor, vuelve a la terminal y presiona `Ctrl+C`.
 
-El modo local funciona sin Docker ni Supabase. Cuando no configuramos Supabase,
-el progreso se guarda en el almacenamiento local del navegador.
+Sin la configuración de Supabase, la app funciona en modo local independiente
+del navegador, pero esos datos no se sincronizan con la nube.
+
+## Supabase en línea y trabajo offline
+
+Configura `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en `.env.local` para
+Vite o en `.env` para Docker con los valores del proyecto Supabase alojado. La
+aplicación usa ese proyecto como fuente principal siempre que hay conexión.
+
+Para habilitar el modo offline, inicia sesión y deja que carguen el perfil, el
+aula y el currículo mientras hay Internet. Si se pierde la conexión, solo se
+mantiene el acceso de una sesión que ya estaba guardada en ese navegador. El
+progreso, las notas del docente y los cambios del currículo se guardan en una
+cola local del navegador y se envían a Supabase al recuperar conexión. Los
+cambios offline prevalecen en los campos que modificaron; los cambios remotos
+no conflictivos se conservan. Cuentas, contraseñas, roles y vínculos de aulas
+no se crean ni se sincronizan offline. La cola pertenece a ese navegador y
+dispositivo; no depende del Supabase local de Docker.
 
 ## Ejecución con Docker Compose
 
@@ -42,57 +58,147 @@ un secreto; nunca pongas una clave `secret` o `service_role` en una variable
 `VITE_`, Git o la imagen. Los archivos `.env*` están excluidos de Git y del
 contexto Docker.
 
-## Backend y base de datos locales con Supabase
+## Pruebas con Supabase local en Docker (opcional)
 
-Se requiere Docker Desktop con el motor Linux activo, o Docker Engine en Linux
-o WSL. Desde la raíz del repositorio, inicia los servicios configurados en
-`Proyecto/supabase/config.jsonc`:
+Supabase CLI inicia en Docker los servicios que usa la aplicación (Auth,
+PostgREST, Realtime, Storage, Edge Runtime y PostgreSQL). Docker Compose se usa
+solo para la aplicación; no conectes la app a un PostgreSQL independiente.
+La analítica local está desactivada porque su contenedor Vector requiere acceso
+a la API Docker del host y no es necesaria para ejecutar la aplicación.
+La configuración usa el proyecto local aislado `PFC-demo`, por lo que sus
+contenedores y volúmenes no reutilizan los datos de otro proyecto local.
+Ejecuta estos comandos desde la carpeta `Proyecto/`, que contiene `compose.yaml`,
+`Dockerfile` y `supabase/`:
 
-```powershell
-Set-Location Proyecto
-npx supabase start
-npx supabase status
-npx supabase migration list
-```
+1. Comprueba Docker y los recursos existentes sin detenerlos:
 
-La CLI inicia los contenedores locales de Supabase, incluida la base PostgreSQL
-y su API, y aplica las migraciones de `supabase/migrations/`. La URL local de la
-API es `http://127.0.0.1:54321`. La salida de estado incluye claves: copia solo
-la clave publicable/anon, no la `secret` ni `service_role`, y no compartas la
-salida completa.
+   ```powershell
+   docker ps --all --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+   Get-NetTCPConnection -State Listen |
+     Where-Object LocalPort -in @(3000, 3100, 54321, 54322, 54323, 54324, 54327)
+   ```
 
-En otra terminal, desde `Proyecto/`, crea `.env` si todavía no existe y edítalo
-para usar la API local y la clave publicable que mostró Supabase CLI:
+   Si el puerto 3100 está ocupado, elige otro puerto libre y reemplázalo en los
+   siguientes comandos y en `supabase/config.jsonc` (incluidos los redirects de
+   Auth). No uses `docker compose down` ni `supabase stop --all`, porque podrían
+   afectar servicios ajenos.
 
-```powershell
-Set-Location Proyecto
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
+2. Crea un archivo de entorno exclusivo para la prueba local. Se conserva
+   `.env` si ya existe. Configura la URL local antes de iniciar la app:
 
-Configura en `.env`:
+   ```powershell
+   Copy-Item .env.example .env.demo
+   $lines = Get-Content .env.demo |
+     Where-Object { $_ -notmatch '^VITE_SUPABASE_URL=|^VITE_SUPABASE_ANON_KEY=' }
+   $lines + "VITE_SUPABASE_URL=http://127.0.0.1:54321" +
+     "VITE_SUPABASE_ANON_KEY=" | Set-Content .env.demo
+   ```
 
-```dotenv
-VITE_SUPABASE_URL=http://127.0.0.1:54321
-VITE_SUPABASE_ANON_KEY=PEGA_AQUI_LA_CLAVE_PUBLICABLE_LOCAL
-```
+3. Inicia Supabase. El primer arranque crea el volumen aislado
+   `supabase_db_PFC-demo` y aplica automáticamente las migraciones de
+   `supabase/migrations`:
 
-Luego construye y arranca la aplicación:
+   ```powershell
+   npx supabase start
+   ```
 
-```powershell
-docker compose up --build -d
-```
+   Extrae únicamente la clave publicable/anon local a `.env.demo`, sin mostrar
+   ninguna clave en la terminal:
 
-Abre [http://127.0.0.1:3000](http://127.0.0.1:3000). Las cuentas del proyecto
-remoto no se copian al Supabase local; si se elige este backend, los usuarios
-tienen que existir en el Auth local. `docker compose ps` muestra la app y
-`docker ps` muestra también los contenedores de Supabase. Para los logs de la
-app, usa `docker compose logs --tail=100 app`.
+   ```powershell
+   $status = npx supabase status -o env
+   $anonKey = ($status | Where-Object {
+     $_ -match '^ANON_KEY='
+   }) -replace '^ANON_KEY=', ''
+   if (-not $anonKey) {
+     $anonKey = ($status | Where-Object {
+       $_ -match '^PUBLISHABLE_KEY='
+     }) -replace '^PUBLISHABLE_KEY=', ''
+   }
+   if (-not $anonKey) {
+     throw "No se encontró una clave local publicable/anon."
+   }
+   $lines = Get-Content .env.demo |
+     Where-Object { $_ -notmatch '^VITE_SUPABASE_ANON_KEY=' }
+   $lines + "VITE_SUPABASE_ANON_KEY=$anonKey" | Set-Content .env.demo
+   ```
 
-La CLI también puede servir las Edge Functions locales con
-`npx supabase functions serve`. Para las variables locales que requieren las
-funciones, usa valores de desarrollo y mantenlos fuera de Git; la guía de
-configuración de funciones y secretos está en el
-[README del proyecto](../README.md).
+   No uses ni copies una clave `secret`/`service_role`. La URL de la API local
+   que usa el navegador es `http://127.0.0.1:54321`.
+   Esta configuración es una prueba aislada: no replica ni sincroniza los datos
+   con el proyecto alojado.
+
+4. Construye e inicia la aplicación con un proyecto Compose separado y el puerto
+   alternativo 3100:
+
+   ```powershell
+   $env:APP_PORT = "3100"
+   docker compose -p pfc-demo --env-file .env.demo up --build -d
+   ```
+
+   Abre [http://127.0.0.1:3100](http://127.0.0.1:3100). La app usa
+   `127.0.0.1:54321` para llegar a Supabase publicado en el host.
+
+   `VITE_SUPABASE_ANON_KEY` es una clave pública para el cliente. La imagen se
+   construye sin claves; el contenedor genera `env-config.js` al iniciar con los
+   valores runtime de Compose. No pongas secretos ni una clave `service_role`
+   en variables `VITE_`, `.env.example`, Git o la imagen. `.env.demo` está
+   excluido de Git y del contexto de construcción.
+
+5. Verifica la configuración, los servicios, PostgreSQL, las migraciones y la
+   respuesta HTTP:
+
+   ```powershell
+   docker compose -p pfc-demo --env-file .env.demo config --quiet
+   docker compose -p pfc-demo --env-file .env.demo ps
+   docker ps --filter "label=com.supabase.cli.project=PFC-demo" `
+     --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+
+   docker exec supabase_db_PFC-demo pg_isready -U postgres
+
+   npx supabase migration list
+   $authStatus = (Invoke-WebRequest `
+     -Uri "http://127.0.0.1:54321/auth/v1/health" `
+     -UseBasicParsing).StatusCode
+   if ($authStatus -ne 200) {
+     throw "Supabase Auth respondió con HTTP $authStatus."
+   }
+   $runtimeConfig = (Invoke-WebRequest `
+     -Uri "http://127.0.0.1:3100/env-config.js" `
+     -UseBasicParsing).Content
+   if ($runtimeConfig -notmatch '127\.0\.0\.1:54321') {
+     throw "El contenedor no publicó la URL local de Supabase."
+   }
+   $statusCode = (Invoke-WebRequest -Uri "http://127.0.0.1:3100" `
+     -UseBasicParsing).StatusCode
+   if ($statusCode -ne 200) {
+     throw "La aplicación respondió con HTTP $statusCode."
+   }
+   ```
+
+   El resultado esperado es: Compose válido, contenedor `app` en ejecución,
+   servicios Supabase con estado `Up`/`healthy`, PostgreSQL informa `accepting
+   connections`, las cinco migraciones aparecen aplicadas, Auth responde `200`,
+   el contenedor sirve la URL local de Supabase mediante `env-config.js` y la
+   aplicación responde `200`. `npx supabase migration list` no debe imprimir
+   claves.
+
+6. Detén únicamente los servicios creados por esta demostración y conserva sus
+   volúmenes:
+
+   ```powershell
+   docker compose -p pfc-demo --env-file .env.demo down
+   npx supabase stop --project-id PFC-demo
+   Remove-Item .env.demo
+   ```
+
+   No uses `docker compose down -v`, `npx supabase stop --no-backup` ni
+   `npx supabase stop --all`: esos comandos pueden eliminar datos o detener
+   recursos ajenos.
+
+Si solo quieres ejecutar la app sin backend, `npm run dev` conserva el modo
+local independiente que guarda el progreso en el navegador. Para probar
+Supabase local con Vite, configura la URL y clave local en `.env.local`.
 
 ## Usar un proyecto Supabase en línea
 

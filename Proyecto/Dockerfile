@@ -6,12 +6,6 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-
-ARG VITE_SUPABASE_URL
-ARG VITE_SUPABASE_ANON_KEY
-ENV VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
-ENV VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
-
 RUN npm run build
 
 FROM nginx:alpine AS production
@@ -20,6 +14,8 @@ ENV PORT=10000
 ENV NGINX_ENVSUBST_FILTER=^(PORT)$
 
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --chmod=755 nginx/40-supabase-config.sh /docker-entrypoint.d/40-supabase-config.sh
+RUN sed -i 's/\r$//' /docker-entrypoint.d/40-supabase-config.sh
 COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 10000
