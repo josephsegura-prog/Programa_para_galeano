@@ -8,7 +8,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginx:alpine AS production
+FROM nginx:1.30-alpine3.24 AS production
 
 ENV PORT=10000
 ENV NGINX_ENVSUBST_FILTER=^(PORT)$
