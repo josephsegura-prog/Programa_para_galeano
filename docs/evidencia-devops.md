@@ -12,18 +12,22 @@ despliegue de Camino Táctil, junto con los pasos para levantar el entorno local
 | Gestión del proyecto | [GitHub Projects #24](https://github.com/users/josephsegura-prog/projects/24): issues, estados, sprints, asignaciones y etiquetas. La épica [#35](https://github.com/josephsegura-prog/Programa_para_galeano/issues/35) agrupa sub-issues. El campo Sprint organiza el trabajo iterativo y los milestones se gestionan desde GitHub. |
 | Scrum | [Proceso y roles](scrum.md), [plantillas de ceremonias](sprints/plantillas/), [reconstrucciones documentales de Sprints 2 y 3](sprints/reconstrucciones/), [registro de reunión del 3 de diciembre](sprints/reunion-coordinacion-2026-12-03.md) y [línea de tiempo de commits y PR](sprints/linea-tiempo-commits-y-pr.md). |
 | Docker | [Dockerfile](../Proyecto/Dockerfile) y [Compose de la aplicación web](../Proyecto/compose.yaml). El backend y PostgreSQL locales se inician con Supabase CLI y Docker, según la [guía de ejecución](../Proyecto/docs/ejecutar-proyecto.md#backend-y-base-de-datos-locales-con-supabase). |
-| Pruebas | Pruebas unitarias con Vitest para Braille, progreso sin conexión y geometría táctil; el CI publica el reporte de cobertura como artefacto. Aún no hay integración funcional con Supabase ni pruebas E2E. |
+| Pruebas | Pruebas unitarias con Vitest para Braille, progreso sin conexión y geometría táctil; pruebas de integración con Supabase local para autenticación, persistencia de progreso y RLS; E2E de acceso y avance con usuario temporal aislado. El CI publica la cobertura unitaria como artefacto. |
 | CI/CD | [Workflows de GitHub Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions): lint, tipos, pruebas, build, aplicación y lint de migraciones de Supabase; publicación en GHCR solo después de validar. Los tags `vX.Y.Z` deben coincidir con `Proyecto/package.json` y generan una versión de GitHub con notas automáticas. Render espera que pasen los checks antes de desplegar. |
 | Seguridad automatizada | Dependabot para npm y GitHub Actions, CodeQL para JavaScript/TypeScript y Trivy para escanear la imagen del contenedor en PR y pushes a `main`. |
+| Operaciones | [Runbook de caída y recuperación](runbook-incidentes.md), pasos manuales para deshabilitar force-push en `main` y workflow manual [DORA metrics](../.github/workflows/dora-metrics.yml); las métricas dependen de eventos de despliegue registrados en GitHub. |
 | Pull requests | [Plantilla](../.github/pull_request_template.md) con issue relacionada, evidencia de pruebas y lista de verificación. |
 | Registro de contenedores | [Imagen de producción en GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano). |
 | Producción | [Aplicación en Render](https://camino-tactil.onrender.com/) y [manifiesto](../Proyecto/render.yaml). |
 
 Con Vitest validamos la codificación Braille, la conversión de celdas, el
 progreso sin conexión y la extracción de puntos táctiles de líneas. El CI
-genera un reporte de cobertura y reinicia la base local desde sus migraciones
-antes de validarla. Aún faltan pruebas de integración funcional con Supabase y
-E2E.
+genera cobertura unitaria, aplica y valida migraciones en Supabase local, y
+ejecuta pruebas de integración y E2E con datos temporales aislados. Estos
+resultados no equivalen a cobertura de producción ni a un entorno staging.
+Staging, Sentry y alertas externas siguen pendientes de proveedor, cuentas,
+responsables y credenciales aprobadas; los pasos requeridos están en el
+[runbook](runbook-incidentes.md#configuración-pendiente-manual).
 
 ## Demostrar la aplicación y Supabase locales
 

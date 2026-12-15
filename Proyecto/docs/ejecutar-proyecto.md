@@ -257,6 +257,29 @@ npm run build
 ejecuta estos mismos comandos al abrir/actualizar Pull Requests hacia `main` y
 al hacer push a `main`.
 
+## Pruebas de integración y E2E con Supabase local
+
+Estas pruebas requieren Docker y la instancia local aislada de Supabase descrita
+arriba. Nunca apuntes `SUPABASE_URL` a un proyecto alojado: ambos comandos
+rechazan URLs que no sean HTTP en localhost. Obtén los valores del stack local
+sin imprimirlos en la terminal:
+
+```powershell
+$status = npx supabase status -o env
+$env:SUPABASE_URL = ($status | Where-Object { $_ -match '^API_URL=' }) -replace '^API_URL=', '' -replace '"', ''
+$env:SUPABASE_ANON_KEY = ($status | Where-Object { $_ -match '^ANON_KEY=' }) -replace '^ANON_KEY=', '' -replace '"', ''
+$env:SUPABASE_SERVICE_ROLE_KEY = ($status | Where-Object { $_ -match '^SERVICE_ROLE_KEY=' }) -replace '^SERVICE_ROLE_KEY=', '' -replace '"', ''
+npm run test:integration
+npm run test:e2e
+```
+
+La clave `service_role` solo se usa desde Node para crear/eliminar fixtures en
+esta instancia local; no es una variable `VITE_`, no se copia a archivos y no
+debe ser una clave de producción. Las pruebas crean usuarios aleatorios,
+comprueban autenticación, RLS y sincronización de progreso, y borran los
+usuarios al terminar. E2E levanta Vite en el puerto 3100; si está ocupado,
+define `$env:E2E_PORT = "3101"` antes de ejecutarlo.
+
 Para previsualizar localmente la compilación:
 
 ```powershell

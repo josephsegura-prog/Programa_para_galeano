@@ -59,9 +59,23 @@ jobs:
         working-directory: Proyecto
         run: npm run build
 
-      - name: Start local Supabase database
+      - name: Start isolated local Supabase stack
         working-directory: Proyecto
-        run: npx supabase db start
+        run: |
+          log_file="$RUNNER_TEMP/supabase-start.log"
+          if ! npx supabase start \
+            --exclude studio,realtime,storage-api,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit \
+            >"$log_file" 2>&1; then
+            node - "$log_file" <<'NODE'
+          const { readFileSync } = require('node:fs');
+          const log = readFileSync(process.argv[2], 'utf8')
+            .replace(/("(?:DB_URL|ANON_KEY|PUBLISHABLE_KEY|SERVICE_ROLE_KEY|SECRET_KEY|JWT_SECRET)"\s*:\s*")[^"]*"/g, '$1[REDACTED]"')
+            .replace(/\b(DB_URL|ANON_KEY|PUBLISHABLE_KEY|SERVICE_ROLE_KEY|SECRET_KEY|JWT_SECRET)=("[^"]*"|'[^']*'|[^\s,]+)/g, '$1=[REDACTED]');
+          process.stderr.write(log);
+          NODE
+            exit 1
+          fi
+          echo "Isolated local Supabase stack started."
 
       - name: Apply migrations
         working-directory: Proyecto
@@ -70,6 +84,55 @@ jobs:
       - name: Lint database schema
         working-directory: Proyecto
         run: npx supabase db lint --fail-on error
+
+      - name: Configure local Supabase test credentials
+        working-directory: Proyecto
+        run: |
+          node <<'NODE'
+          const { appendFileSync } = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+          let output;
+          try {
+            output = execFileSync('npx', ['supabase', 'status', '-o', 'env'], {
+              encoding: 'utf8',
+              stdio: ['ignore', 'pipe', 'ignore'],
+            });
+          } catch {
+            throw new Error('Could not read the local Supabase test configuration.');
+          }
+          const read = (name) => {
+            const match = output.match(new RegExp(`^${name}=(.*)$`, 'm'));
+            if (!match) throw new Error(`Missing local Supabase value: ${name}`);
+            return match[1].replace(/^["']|["']$/g, '');
+          };
+          const values = {
+            SUPABASE_URL: read('API_URL'),
+            SUPABASE_ANON_KEY: read('ANON_KEY'),
+            SUPABASE_SERVICE_ROLE_KEY: read('SERVICE_ROLE_KEY'),
+          };
+          if (!values.SUPABASE_URL.startsWith('http://127.0.0.1:')) {
+            throw new Error('Integration tests require the local Supabase API.');
+          }
+          for (const [name, value] of Object.entries(values)) {
+            appendFileSync(process.env.GITHUB_ENV, `${name}=${value}\n`);
+          }
+          NODE
+
+      - name: Run local Supabase integration tests
+        working-directory: Proyecto
+        run: npm run test:integration
+
+      - name: Reset local Supabase test data
+        working-directory: Proyecto
+        run: npx supabase db reset --no-seed
+
+      - name: Install Chromium for E2E tests
+        working-directory: Proyecto
+        run: npx playwright install --with-deps chromium
+
+      - name: Run deterministic authentication and progress E2E
+        working-directory: Proyecto
+        run: npm run test:e2e
 
   publish:
     name: Publish image to GHCR
