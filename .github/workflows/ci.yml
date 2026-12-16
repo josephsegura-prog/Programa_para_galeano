@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Lint, types, tests, and build
+  quality:
+    name: Lint, types, and release tag
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -42,6 +42,24 @@ jobs:
         working-directory: Proyecto
         run: npm run types
 
+  unit-tests:
+    name: Vitest unit tests & coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12'
+          cache: npm
+          cache-dependency-path: Proyecto/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Proyecto
+        run: npm ci
+
       - name: Run tests with coverage
         working-directory: Proyecto
         run: npm run test:coverage
@@ -55,9 +73,45 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12'
+          cache: npm
+          cache-dependency-path: Proyecto/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Proyecto
+        run: npm ci
+
       - name: Build
         working-directory: Proyecto
         run: npm run build
+
+  integration-e2e:
+    name: Supabase integration & Playwright E2E
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12'
+          cache: npm
+          cache-dependency-path: Proyecto/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Proyecto
+        run: npm ci
 
       - name: Start isolated local Supabase stack
         working-directory: Proyecto
@@ -136,7 +190,7 @@ jobs:
 
   publish:
     name: Publish image to GHCR
-    needs: validate
+    needs: [quality, unit-tests, build, integration-e2e]
     if: >-
       github.event_name == 'push' &&
       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
@@ -150,6 +204,8 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+        with:
+          driver: docker
 
       - name: Generate image tags
         id: meta
@@ -177,6 +233,15 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  deploy:
+    name: Trigger Render Deployment
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Render Deploy Hook
+        run: curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
 
   release:
     name: Create GitHub release
