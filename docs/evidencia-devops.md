@@ -9,9 +9,9 @@ despliegue de Camino Táctil, junto con los pasos para levantar el entorno local
 |---|---|
 | Repositorio | [Repositorio público](https://github.com/josephsegura-prog/Programa_para_galeano). |
 | Protección de `main` | La configuración de protección de rama y el permiso de force-push se administran en GitHub Settings, no desde este repositorio; deben revisarse allí para confirmar que `main` no permita force-push. |
-| Gestión del proyecto | [GitHub Projects #24](https://github.com/users/josephsegura-prog/projects/24): issues, estados, sprints, asignaciones y etiquetas. La épica [#35](https://github.com/josephsegura-prog/Programa_para_galeano/issues/35) agrupa sub-issues. El campo Sprint organiza el trabajo iterativo y los milestones se gestionan desde GitHub. |
+| Gestión del proyecto | [GitHub Projects #24](https://github.com/users/josephsegura-prog/projects/24): issues, estados, sprints, asignaciones y etiquetas. La épica [#106](https://github.com/josephsegura-prog/Programa_para_galeano/issues/106) agrupa el trabajo de cierre. |
 | Scrum | [Proceso y roles](scrum.md), [plantillas de ceremonias](sprints/plantillas/), [reconstrucciones documentales de Sprints 2 y 3](sprints/reconstrucciones/), [registro de reunión del 3 de diciembre](sprints/reunion-coordinacion-2026-12-03.md) y [línea de tiempo de commits y PR](sprints/linea-tiempo-commits-y-pr.md). |
-| Docker | [Dockerfile](../Proyecto/Dockerfile) y [Compose de la aplicación web](../Proyecto/compose.yaml). El backend y PostgreSQL locales se inician con Supabase CLI y Docker, según la [guía de ejecución](../Proyecto/docs/ejecutar-proyecto.md#backend-y-base-de-datos-locales-con-supabase). |
+| Docker | [Dockerfile](../Proyecto/Dockerfile) y [Compose de la aplicación web](../Proyecto/compose.yaml). Compose aún inicia solo la app; el backend integrado y su validación Linux/WSL siguen pendientes en [#104](https://github.com/josephsegura-prog/Programa_para_galeano/issues/104). |
 | Pruebas | Pruebas unitarias con Vitest para Braille, progreso sin conexión y geometría táctil; pruebas de integración con Supabase local para autenticación, persistencia de progreso y RLS; E2E de acceso y avance con usuario temporal aislado. El CI publica la cobertura unitaria como artefacto. |
 | CI/CD | [Workflows de GitHub Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions): lint, tipos, pruebas, build, aplicación y lint de migraciones de Supabase; publicación en GHCR solo después de validar. Los tags `vX.Y.Z` deben coincidir con `Proyecto/package.json` y generan una versión de GitHub con notas automáticas. Render espera que pasen los checks antes de desplegar. |
 | Seguridad automatizada | Dependabot para npm y GitHub Actions, CodeQL para JavaScript/TypeScript y Trivy para escanear la imagen del contenedor en PR y pushes a `main`. |
@@ -29,28 +29,93 @@ Staging, Sentry y alertas externas siguen pendientes de proveedor, cuentas,
 responsables y credenciales aprobadas; los pasos requeridos están en el
 [runbook](runbook-incidentes.md#configuración-pendiente-manual).
 
-## Demostrar la aplicación y Supabase locales
+## Mapa de criterios y evidencias para la sustentación
 
-1. Iniciamos Docker Desktop con el motor Linux o Docker Engine y, desde
-   `Proyecto/`, ejecutamos `npx supabase start`.
-2. Consultamos `npx supabase status`. La API local usa
-   `http://127.0.0.1:54321`; configuramos el cliente con la clave
-   publicable/anon local. Antes de compartir la salida, ocultamos las claves
-   secretas.
-3. En otra terminal, desde `Proyecto/`, establecemos
-   `VITE_SUPABASE_URL=http://127.0.0.1:54321` y
-   `VITE_SUPABASE_ANON_KEY` con la clave publicable local; luego ejecutamos
-   `docker compose up --build -d`.
-4. Verificamos los servicios con `docker compose ps`, `npx supabase status` y
-   `docker ps`, y guardamos una captura de la aplicación en funcionamiento.
-   Para probar las Edge Functions locales, ejecutamos
-   `npx supabase functions serve` con variables de desarrollo.
-5. Al finalizar, detenemos los servicios con `docker compose down` y
-   `npx supabase stop`.
+Los ocho criterios puntuados suman 100 %. La rúbrica también evalúa por
+separado las evidencias Scrum listadas debajo.
 
-La [guía de ejecución](../Proyecto/docs/ejecutar-proyecto.md) contiene los
-comandos completos. Para la demostración, guardamos las salidas de las
-herramientas y una captura funcional del entorno local.
+| Criterio | Peso | Evidencia para mostrar | Estado y límite |
+|---|---:|---|---|
+| Repositorio en GitHub | 5 % | [Repositorio público](https://github.com/josephsegura-prog/Programa_para_galeano), historial de commits y PRs. | Mostrar la estructura, el historial y los cambios revisados mediante PR. |
+| Docker y Docker Compose en Linux/WSL | 20 % ([#104](https://github.com/josephsegura-prog/Programa_para_galeano/issues/104)) | [Compose](../Proyecto/compose.yaml), [Dockerfile](../Proyecto/Dockerfile) y `docker compose up --build -d` desde `Proyecto/`. Capturar `docker compose ps` y HTTP 200 de la app. | Parcial hasta validar #104 en Linux/WSL: Compose actualmente inicia solo la app, no el backend/PostgreSQL local. No presentar esa parte como terminada. |
+| GitHub Projects | 5 % ([#113](https://github.com/josephsegura-prog/Programa_para_galeano/issues/113)) | [Project del equipo](https://github.com/users/josephsegura-prog/projects/24): filtrar Sprint 4 y mostrar estado, responsable, Story Points, etiquetas y milestone. | Mostrar los campos que estén efectivamente actualizados en el tablero. |
+| Pipeline de CI/CD con GitHub Actions | 15 % | [Workflows y ejecuciones](https://github.com/josephsegura-prog/Programa_para_galeano/actions), especialmente CI para PR y push a `main`, y publicación condicionada a validaciones. | Abrir una ejecución exitosa y recorrer sus jobs; un job omitido no equivale a un check aprobado. |
+| Validación del código con Linter | 10 % | Job `Lint, types, tests, and build` en [GitHub Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions) y comando `npm run lint` en `Proyecto/`. | Ejecutar y mostrar el resultado real del run seleccionado. |
+| Pruebas automáticas | 15 % | En `Proyecto/`: `npm test` y `npm run test:coverage`. En Actions, mostrar el artefacto de cobertura, integración y E2E con Supabase local aislado. | La cobertura corresponde al alcance unitario medido, no a cobertura global; las pruebas integrales se muestran con el run CI. |
+| Despliegue en GHCR | 10 % ([#112](https://github.com/josephsegura-prog/Programa_para_galeano/issues/112)) | [Release v1.0.0](https://github.com/josephsegura-prog/Programa_para_galeano/releases/tag/v1.0.0), [paquete GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano) y comandos `docker pull`/`docker run` del guion. | La imagen `v1.0.0` está publicada; el pull, el arranque y HTTP 200 se verificaron en el puerto del host `3001`. |
+| Producción en Render | 20 % | [Sitio en Render](https://camino-tactil.onrender.com/) y [manifiesto](../Proyecto/render.yaml), con `autoDeployTrigger: checksPass`. | Abrir unos minutos antes; el plan gratuito puede tardar en despertar. Comprobar HTTP y apariencia el día de la sustentación. |
+
+### Evidencias Scrum complementarias
+
+| Aspecto | Evidencia | Estado |
+|---|---|---|
+| Planning del Sprint 4 | Acta en [PR #117](https://github.com/josephsegura-prog/Programa_para_galeano/pull/117). | Aprobada; sigue el proceso de merge. La corrección de cronología se registrará con datos confirmados por el equipo. |
+| Review y Retrospectiva del Sprint 4 | [Issue #114](https://github.com/josephsegura-prog/Programa_para_galeano/issues/114) y sus PRs de actas. | Registrar después de las ceremonias lo que realmente ocurra el 16 y 17 de diciembre; no anticipar acuerdos ni resultados. |
+| Registro de reuniones | [Registro de coordinación](sprints/reunion-coordinacion-2026-12-03.md) y actas correspondientes al Sprint 4. | Usar los registros de reuniones realizadas; el timebox del sprint por sí solo no prueba asistencia o acuerdos. |
+| Roles de Product Owner y Scrum Master | [Issue #115](https://github.com/josephsegura-prog/Programa_para_galeano/issues/115) e informes del equipo en `docs/sprints/`. | Los informes de roles siguen pendientes; enlazarlos aquí cuando se integren. |
+
+## Guion de demo en Linux o WSL
+
+Antes del ensayo, iniciar Docker Desktop con integración WSL habilitada o
+Docker Engine dentro de la distribución; verificar que Node.js y npm estén
+instalados. Ejecutar desde la raíz clonada del repositorio:
+
+1. **Levantar y comprobar Compose (terminal WSL):**
+
+   ```bash
+   cd Proyecto
+   docker info
+   docker compose version
+   docker compose config --quiet
+   docker compose up --build -d
+   docker compose ps
+   curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:3000/
+   ```
+
+   Debe responder `HTTP 200`. En el estado actual este Compose levanta la app,
+   no PostgreSQL ni la pila Supabase; el arranque integrado se demuestra solo
+   cuando #104 esté implementada y validada en Linux/WSL.
+
+2. **Ejecutar pruebas locales (desde `Proyecto/`):**
+
+   ```bash
+   npm ci
+   npm test
+   npm run test:coverage
+   npm run lint
+   npm run types
+   npm run build
+   ```
+
+   Las pruebas de integración y E2E se muestran desde un run de CI exitoso:
+   ese workflow levanta una instancia Supabase local aislada, aplica
+   migraciones y usa datos temporales. No copiar claves ni apuntar las pruebas
+   a un proyecto Supabase alojado.
+
+3. **Mostrar CI y GHCR:** abrir [Actions](https://github.com/josephsegura-prog/Programa_para_galeano/actions), seleccionar el run asociado al commit integrado y enseñar los checks y el artefacto de cobertura. Abrir la [release v1.0.0](https://github.com/josephsegura-prog/Programa_para_galeano/releases/tag/v1.0.0) y la [imagen GHCR](https://ghcr.io/josephsegura-prog/programa_para_galeano). La imagen escucha internamente en el puerto `10000` (`EXPOSE 10000` en el Dockerfile); mapearla a `3001` en el host para no chocar con Compose:
+
+   ```bash
+   docker pull ghcr.io/josephsegura-prog/programa_para_galeano:v1.0.0
+   docker run --rm --detach --name camino-tactil-v1 \
+     --publish 3001:10000 \
+     ghcr.io/josephsegura-prog/programa_para_galeano:v1.0.0
+   curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:3001/
+   docker stop camino-tactil-v1
+   ```
+
+   Abrir [http://localhost:3001](http://localhost:3001) para mostrar la versión publicada.
+
+4. **Mostrar Render y la app:** abrir [camino-tactil.onrender.com](https://camino-tactil.onrender.com/) unos minutos antes de la sustentación para que el servicio gratuito despierte; confirmar que carga y advertir que Render puede tardar en activarse tras inactividad. Para Galeano, enfocar la demo de la app en su aspecto visual.
+
+5. **Cerrar el entorno local:** al terminar la demostración de la app, ejecutar desde `Proyecto/`:
+
+   ```bash
+   docker compose down
+   ```
+
+   Hacer un ensayo completo con todo el equipo, registrar quién presenta cada
+   evidencia y preparar capturas de respaldo. No simular ejecuciones, estados
+   saludables ni resultados que no se hayan observado.
 
 ## Actas y datos de equipo
 
