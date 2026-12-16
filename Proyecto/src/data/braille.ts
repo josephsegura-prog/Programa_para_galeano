@@ -68,6 +68,13 @@ export const BRAILLE_ALPHABET: BrailleCharDef[] = [
   { char: 'X', dots: [1, 3, 4, 6], unicode: dotsToUnicode([1, 3, 4, 6]), category: 'letter', description: 'Dots 1-3-4-6' },
   { char: 'Y', dots: [1, 3, 4, 5, 6], unicode: dotsToUnicode([1, 3, 4, 5, 6]), category: 'letter', description: 'Dots 1-3-4-5-6' },
   { char: 'Z', dots: [1, 3, 5, 6], unicode: dotsToUnicode([1, 3, 5, 6]), category: 'letter', description: 'Dots 1-3-5-6' },
+  { char: 'Ñ', dots: [1, 2, 4, 5, 6], unicode: dotsToUnicode([1, 2, 4, 5, 6]), category: 'letter', description: 'Dots 1-2-4-5-6' },
+  { char: 'Á', dots: [1, 2, 3, 5, 6], unicode: dotsToUnicode([1, 2, 3, 5, 6]), category: 'letter', description: 'Dots 1-2-3-5-6' },
+  { char: 'É', dots: [2, 3, 4, 6], unicode: dotsToUnicode([2, 3, 4, 6]), category: 'letter', description: 'Dots 2-3-4-6' },
+  { char: 'Í', dots: [3, 4], unicode: dotsToUnicode([3, 4]), category: 'letter', description: 'Dots 3-4' },
+  { char: 'Ó', dots: [3, 4, 6], unicode: dotsToUnicode([3, 4, 6]), category: 'letter', description: 'Dots 3-4-6' },
+  { char: 'Ú', dots: [2, 3, 4, 5, 6], unicode: dotsToUnicode([2, 3, 4, 5, 6]), category: 'letter', description: 'Dots 2-3-4-5-6' },
+  { char: 'Ü', dots: [1, 2, 5, 6], unicode: dotsToUnicode([1, 2, 5, 6]), category: 'letter', description: 'Dots 1-2-5-6' },
 ];
 
 export const BRAILLE_INDICATORS_AND_PUNCT: BrailleCharDef[] = [
@@ -81,6 +88,7 @@ export const BRAILLE_INDICATORS_AND_PUNCT: BrailleCharDef[] = [
 
 const CHAR_TO_DOTS: Record<string, number[]> = {
   ' ': [],
+  '#': [3, 4, 5, 6],
   '.': [2, 5, 6],
   ',': [2],
   '-': [3, 6],
@@ -119,7 +127,7 @@ export interface EncodedBrailleCell {
 }
 
 /**
- * Converts plain ASCII text into Grade 1 UEB Braille cells (with numeric & capital indicators).
+ * Converts Spanish text into six-dot Braille cells (with numeric and capital indicators).
  */
 export function encodeTextToBrailleCells(input: string): EncodedBrailleCell[] {
   const cells: EncodedBrailleCell[] = [];
@@ -153,22 +161,23 @@ export function encodeTextToBrailleCells(input: string): EncodedBrailleCell[] {
 
     inNumberMode = false;
 
-    if (ch >= 'A' && ch <= 'Z') {
+    const mappedChar = ch.toLowerCase();
+    const mappedDots = CHAR_TO_DOTS[mappedChar];
+    if (mappedDots && ch !== mappedChar) {
       cells.push({
         sourceChar: '↑',
         dots: [6],
         unicode: dotsToUnicode([6]),
       });
-      const dots = CHAR_TO_DOTS[ch.toLowerCase()] ?? [];
       cells.push({
         sourceChar: ch,
-        dots,
-        unicode: dotsToUnicode(dots),
+        dots: mappedDots,
+        unicode: dotsToUnicode(mappedDots),
       });
       continue;
     }
 
-    const dots = CHAR_TO_DOTS[ch.toLowerCase()] ?? [];
+    const dots = mappedDots ?? [];
     cells.push({
       sourceChar: ch,
       dots,
