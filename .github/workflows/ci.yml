@@ -275,6 +275,38 @@ jobs:
       - name: Call Render Deploy Hook
         run: curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
 
+  health-check:
+    name: Health Check (Render)
+    needs: deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for Render deployment and check health
+        env:
+          APP_URL: ${{ secrets.RENDER_APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "RENDER_APP_URL secret is not set."
+            exit 1
+          fi
+
+          echo "Esperando 30s a que Render inicie el nuevo despliegue..."
+          sleep 30
+
+          MAX_ATTEMPTS=12
+          for i in $(seq 1 $MAX_ATTEMPTS); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$APP_URL" || echo "000")
+            echo "Intento $i/$MAX_ATTEMPTS -> HTTP $STATUS"
+            if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
+              echo "✅ Health Check exitoso: $APP_URL respondió con HTTP $STATUS"
+              exit 0
+            fi
+            sleep 15
+          done
+
+          echo "❌ Health Check falló: $APP_URL no respondió con éxito tras varios intentos."
+          exit 1
+
   release:
     name: Create GitHub release
     needs: publish
