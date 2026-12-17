@@ -307,6 +307,55 @@ jobs:
           echo "❌ Health Check falló: $APP_URL no respondió con éxito tras varios intentos."
           exit 1
 
+  notify:
+    name: Notify Discord
+    needs: [quality, unit-tests, build, integration-e2e, container-security, publish, deploy, health-check]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Discord notification
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          HEALTH_RESULT: ${{ needs.health-check.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          COMMIT_AUTHOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$HEALTH_RESULT" = "success" ]; then
+            COLOR=3066993
+            TITLE="✅ Despliegue exitoso en Render"
+            DESC="La nueva versión de \`main\` pasó todas las pruebas, se desplegó en Render y el Health Check respondió correctamente."
+          elif [ "$DEPLOY_RESULT" = "success" ]; then
+            COLOR=15105570
+            TITLE="⚠️ Despliegue realizado, pero falló el Health Check"
+            DESC="Render recibió el despliegue, pero la verificación de salud no respondió 200 OK."
+          else
+            COLOR=15158332
+            TITLE="❌ Falló el pipeline CI/CD en main"
+            DESC="Algún paso antes del despliegue falló. Render no fue actualizado."
+          fi
+
+          jq -n \
+            --arg title "$TITLE" \
+            --arg desc "$DESC" \
+            --argjson color "$COLOR" \
+            --arg author "$COMMIT_AUTHOR" \
+            --arg commit "$COMMIT_MSG" \
+            --arg url "$RUN_URL" \
+            '{
+              embeds: [{
+                title: $title,
+                description: $desc,
+                color: $color,
+                fields: [
+                  { name: "Autor", value: $author, inline: true },
+                  { name: "Commit", value: $commit, inline: false },
+                  { name: "Ejecución", value: ("[Ver en GitHub Actions](" + $url + ")"), inline: false }
+                ]
+              }]
+            }' | curl -f -X POST -H "Content-Type: application/json" -d @- "$WEBHOOK_URL"
+
   release:
     name: Create GitHub release
     needs: publish
