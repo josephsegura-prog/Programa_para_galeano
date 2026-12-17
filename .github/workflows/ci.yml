@@ -188,6 +188,38 @@ jobs:
         working-directory: Proyecto
         run: npm run test:e2e
 
+  container-security:
+    name: Build and scan container
+    needs: [quality, unit-tests, build, integration-e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver: docker
+
+      - name: Build container image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Proyecto
+          file: ./Proyecto/Dockerfile
+          load: true
+          push: false
+          tags: programa-para-galeano:scan
+
+      - name: Scan image for high and critical vulnerabilities
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: programa-para-galeano:scan
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+
   publish:
     name: Publish image to GHCR
     needs: [quality, unit-tests, build, integration-e2e]
@@ -236,7 +268,7 @@ jobs:
 
   deploy:
     name: Trigger Render Deployment
-    needs: publish
+    needs: [publish, container-security]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
