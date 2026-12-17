@@ -1,13 +1,22 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const allowedOrigin = Deno.env.get('APP_ORIGIN') || 'http://localhost:3000';
-const corsHeaders = {
-  'Access-Control-Allow-Origin': allowedOrigin,
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Content-Type': 'application/json',
-};
+const allowedOrigins = new Set([
+  allowedOrigin,
+  'http://localhost:3000',
+  'https://camino-tactil.onrender.com',
+]);
+
+function corsHeaders(origin: string | null): HeadersInit {
+  return {
+    'Access-Control-Allow-Origin':
+      origin && allowedOrigins.has(origin) ? origin : 'null',
+    'Access-Control-Allow-Headers':
+      'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Content-Type': 'application/json',
+  };
+}
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 interface RequestBody {
@@ -20,8 +29,15 @@ interface RequestBody {
   guardianId?: unknown;
 }
 
-function respond(status: number, body: Record<string, unknown>): Response {
-  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
+function respond(
+  status: number,
+  body: Record<string, unknown>,
+  origin: string | null
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: corsHeaders(origin),
+  });
 }
 
 function isUuid(value: unknown): value is string {
@@ -135,21 +151,21 @@ async function removeStudentAccount(
 }
 
 Deno.serve(async (request: Request) => {
+  const origin = request.headers.get('origin');
   if (request.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response('ok', { headers: corsHeaders(origin) });
   }
   if (request.method !== 'POST') {
-    return respond(405, { error: 'method_not_allowed' });
+    return respond(405, { error: 'method_not_allowed' }, origin);
   }
 
-  const origin = request.headers.get('origin');
-  if (allowedOrigin !== '*' && origin && origin !== allowedOrigin) {
-    return respond(403, { error: 'origin_not_allowed' });
+  if (origin && !allowedOrigins.has(origin)) {
+    return respond(403, { error: 'origin_not_allowed' }, origin);
   }
 
   const authorization = request.headers.get('authorization');
   if (!authorization?.startsWith('Bearer ')) {
-    return respond(401, { error: 'unauthorized' });
+    return respond(401, { error: 'unauthorized' }, origin);
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
@@ -157,17 +173,17 @@ Deno.serve(async (request: Request) => {
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!supabaseUrl || !anonKey || !serviceRoleKey) {
     console.error('Classroom admin function is missing required secrets.');
-    return respond(500, { error: 'service_unavailable' });
+    return respond(500, { error: 'service_unavailable' }, origin);
   }
 
   let parsedBody: unknown;
   try {
     parsedBody = await request.json();
   } catch {
-    return respond(400, { error: 'invalid_request' });
+    return respond(400, { error: 'invalid_request' }, origin);
   }
   if (typeof parsedBody !== 'object' || parsedBody === null) {
-    return respond(400, { error: 'invalid_request' });
+    return respond(400, { error: 'invalid_request' }, origin);
   }
   const body = parsedBody as RequestBody;
 
@@ -183,20 +199,22 @@ Deno.serve(async (request: Request) => {
       admin
     );
     if ('error' in result) {
-      return respond(result.error === 'unauthorized' ? 401 : 403, {
-        error: result.error,
-      });
+      return respond(
+        result.error === 'unauthorized' ? 401 : 403,
+        { error: result.error },
+        origin
+      );
     }
     teacher = result.user;
   } catch (error) {
     console.error('Could not verify classroom administrator:', error);
-    return respond(500, { error: 'service_unavailable' });
+    return respond(500, { error: 'service_unavailable' }, origin);
   }
 
   if (body.action === 'create_classroom') {
     const name = typeof body.name === 'string' ? body.name.trim() : '';
     if (name.length < 2 || name.length > 80) {
-      return respond(400, { error: 'invalid_classroom_name' });
+      return respond(400, { error: 'invalid_classroom_name' }, origin);
     }
 
     for (let attempt = 0; attempt < 4; attempt += 1) {
@@ -207,13 +225,13 @@ Deno.serve(async (request: Request) => {
         .insert({ teacher_id: teacher.id, name, code_hash: codeHash })
         .select('id, name')
         .single();
-      if (!error) return respond(201, { classroom, code });
+      if (!error) return respond(201, { classroom, code }, origin);
       if (!error.message.toLowerCase().includes('duplicate')) {
         console.error('Could not create classroom:', error.message);
-        return respond(500, { error: 'classroom_creation_failed' });
+        return respond(500, { error: 'classroom_creation_failed' }, origin);
       }
     }
-    return respond(503, { error: 'classroom_code_generation_failed' });
+    return respond(503, { error: 'classroom_code_generation_failed' }, origin);
   }
 
   if (
@@ -223,7 +241,7 @@ Deno.serve(async (request: Request) => {
     body.action === 'unlink_guardian'
   ) {
     if (!isUuid(body.classroomId)) {
-      return respond(400, { error: 'invalid_classroom' });
+      return respond(400, { error: 'invalid_classroom' }, origin);
     }
     const { data: classroom, error: classroomError } = await admin
       .from('classrooms')
@@ -233,9 +251,9 @@ Deno.serve(async (request: Request) => {
       .maybeSingle();
     if (classroomError) {
       console.error('Could not load classroom:', classroomError.message);
-      return respond(500, { error: 'classroom_lookup_failed' });
+      return respond(500, { error: 'classroom_lookup_failed' }, origin);
     }
-    if (!classroom) return respond(404, { error: 'classroom_not_found' });
+    if (!classroom) return respond(404, { error: 'classroom_not_found' }, origin);
 
     if (body.action === 'rotate_class_code') {
       for (let attempt = 0; attempt < 4; attempt += 1) {
@@ -245,20 +263,20 @@ Deno.serve(async (request: Request) => {
           p_teacher_id: teacher.id,
           p_new_code_hash: await sha256(code),
         });
-        if (!error) return respond(200, { code });
+        if (!error) return respond(200, { code }, origin);
         if (!error.message.toLowerCase().includes('duplicate')) {
           console.error('Could not rotate classroom code:', error.message);
-          return respond(500, { error: 'classroom_code_rotation_failed' });
+          return respond(500, { error: 'classroom_code_rotation_failed' }, origin);
         }
       }
-      return respond(503, { error: 'classroom_code_generation_failed' });
+      return respond(503, { error: 'classroom_code_generation_failed' }, origin);
     }
 
     if (body.action === 'enroll_student') {
       const name = typeof body.name === 'string' ? body.name.trim() : '';
       const pin = typeof body.pin === 'string' ? body.pin.trim() : '';
       if (name.length < 1 || name.length > 100 || !/^[0-9]{4,8}$/.test(pin)) {
-        return respond(400, { error: 'invalid_student_details' });
+        return respond(400, { error: 'invalid_student_details' }, origin);
       }
 
       const studentEmail = `student.${crypto.randomUUID()}@students.camino-tactil.invalid`;
@@ -272,7 +290,7 @@ Deno.serve(async (request: Request) => {
         });
       if (createError || !created.user) {
         console.error('Could not create student account:', createError?.message);
-        return respond(500, { error: 'student_creation_failed' });
+        return respond(500, { error: 'student_creation_failed' }, origin);
       }
 
       const studentId = created.user.id;
@@ -302,16 +320,16 @@ Deno.serve(async (request: Request) => {
         const message =
           error instanceof Error ? error.message : 'Student enrollment failed.';
         if (message.includes('PIN already assigned')) {
-          return respond(409, { error: 'pin_already_used' });
+          return respond(409, { error: 'pin_already_used' }, origin);
         }
         console.error('Could not finish student enrollment:', message);
-        return respond(500, { error: 'student_enrollment_failed' });
+        return respond(500, { error: 'student_enrollment_failed' }, origin);
       }
-      return respond(201, { student: { id: studentId, name } });
+      return respond(201, { student: { id: studentId, name } }, origin);
     }
 
     if (!isUuid(body.studentId)) {
-      return respond(400, { error: 'invalid_student' });
+      return respond(400, { error: 'invalid_student' }, origin);
     }
     if (
       !(await requireOwnedStudent(
@@ -321,12 +339,12 @@ Deno.serve(async (request: Request) => {
         body.studentId
       ))
     ) {
-      return respond(404, { error: 'student_not_in_classroom' });
+      return respond(404, { error: 'student_not_in_classroom' }, origin);
     }
 
     if (body.action === 'link_guardian') {
       if (!isEmail(body.email)) {
-        return respond(400, { error: 'invalid_email' });
+        return respond(400, { error: 'invalid_email' }, origin);
       }
       const { data: guardianId, error: lookupError } = await admin.rpc(
         'find_auth_user_by_email',
@@ -334,9 +352,9 @@ Deno.serve(async (request: Request) => {
       );
       if (lookupError) {
         console.error('Could not find companion account:', lookupError.message);
-        return respond(500, { error: 'guardian_lookup_failed' });
+        return respond(500, { error: 'guardian_lookup_failed' }, origin);
       }
-      if (!guardianId) return respond(404, { error: 'guardian_not_found' });
+      if (!guardianId) return respond(404, { error: 'guardian_not_found' }, origin);
 
       const { data: guardian, error: guardianError } = await admin
         .from('profiles')
@@ -345,10 +363,10 @@ Deno.serve(async (request: Request) => {
         .maybeSingle();
       if (guardianError) {
         console.error('Could not load companion profile:', guardianError.message);
-        return respond(500, { error: 'guardian_lookup_failed' });
+        return respond(500, { error: 'guardian_lookup_failed' }, origin);
       }
       if (!guardian || guardian.role !== 'acompanante') {
-        return respond(409, { error: 'account_is_not_a_companion' });
+        return respond(409, { error: 'account_is_not_a_companion' }, origin);
       }
 
       const { error: linkError } = await admin
@@ -359,18 +377,22 @@ Deno.serve(async (request: Request) => {
         );
       if (linkError) {
         console.error('Could not link companion account:', linkError.message);
-        return respond(500, { error: 'guardian_link_failed' });
+        return respond(500, { error: 'guardian_link_failed' }, origin);
       }
-      return respond(200, {
-        guardian: {
-          id: guardian.id,
-          name: guardian.display_name || body.email.trim().toLowerCase(),
+      return respond(
+        200,
+        {
+          guardian: {
+            id: guardian.id,
+            name: guardian.display_name || body.email.trim().toLowerCase(),
+          },
         },
-      });
+        origin
+      );
     }
 
     if (!isUuid(body.guardianId)) {
-      return respond(400, { error: 'invalid_guardian' });
+      return respond(400, { error: 'invalid_guardian' }, origin);
     }
     const { error: unlinkError } = await admin
       .from('student_guardians')
@@ -379,10 +401,10 @@ Deno.serve(async (request: Request) => {
       .eq('guardian_id', body.guardianId);
     if (unlinkError) {
       console.error('Could not unlink companion account:', unlinkError.message);
-      return respond(500, { error: 'guardian_unlink_failed' });
+      return respond(500, { error: 'guardian_unlink_failed' }, origin);
     }
-    return respond(200, { ok: true });
+    return respond(200, { ok: true }, origin);
   }
 
-  return respond(400, { error: 'invalid_action' });
+  return respond(400, { error: 'invalid_action' }, origin);
 });

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FunctionsHttpError } from '@supabase/supabase-js';
+import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js';
 import { useCamino } from '../context/CaminoContext';
 import { StudentRecord } from '../types/camino';
 import { supabase } from '../lib/supabase';
@@ -50,6 +50,9 @@ const FRIENDLY_ERRORS: Record<string, string> = {
 };
 
 async function errorMessage(error: unknown): Promise<string> {
+  if (error instanceof FunctionsFetchError) {
+    return 'No se pudo conectar con Supabase. Verifica que la función classroom-admin esté desplegada y que el origen de la aplicación esté autorizado.';
+  }
   if (error instanceof FunctionsHttpError) {
     try {
       const body = (await error.context.clone().json()) as { error?: string };
@@ -238,6 +241,7 @@ export const ClassroomManagement: React.FC = () => {
       refrescarDatos();
     } catch (error) {
       setErrorText(await errorMessage(error));
+    } finally {
       setBusy(false);
     }
   };
