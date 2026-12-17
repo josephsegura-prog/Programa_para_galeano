@@ -1,0 +1,122 @@
+name: Discord Notifications (Catius)
+
+on:
+  issues:
+    types: [opened, closed, reopened]
+  pull_request:
+    types: [opened, closed, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+
+jobs:
+  notify-catius:
+    name: Notify #github-prs via Catius
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send notification to Discord
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_PRS_WEBHOOK_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          ACTOR: ${{ github.actor }}
+          ACTOR_AVATAR: ${{ github.event.sender.avatar_url }}
+          REPO_NAME: ${{ github.repository }}
+          # Datos para Issues
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          # Datos para PRs
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          # Datos para Reviews
+          REVIEW_STATE: ${{ github.event.review.state }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "Error: DISCORD_PRS_WEBHOOK_URL no está configurado."
+            exit 1
+          fi
+
+          if [ "$EVENT_NAME" = "issues" ]; then
+            NUMBER="$ISSUE_NUMBER"
+            TITLE_TEXT="$ISSUE_TITLE"
+            URL="$ISSUE_URL"
+            if [ "$ACTION" = "opened" ]; then
+              COLOR=3066993
+              HEADER="🟢 Nuevo Issue abierto: #$NUMBER"
+            elif [ "$ACTION" = "closed" ]; then
+              COLOR=15158332
+              HEADER="🔴 Issue cerrado: #$NUMBER"
+            else
+              COLOR=15105570
+              HEADER="🟠 Issue reabierto: #$NUMBER"
+            fi
+
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            NUMBER="$PR_NUMBER"
+            TITLE_TEXT="$PR_TITLE"
+            URL="$PR_URL"
+            if [ "$ACTION" = "closed" ] && [ "$PR_MERGED" = "true" ]; then
+              COLOR=10181046
+              HEADER="🟣 Pull Request fusionado (merged): #$NUMBER"
+            elif [ "$ACTION" = "opened" ]; then
+              COLOR=3066993
+              HEADER="🟢 Nuevo Pull Request: #$NUMBER"
+            elif [ "$ACTION" = "closed" ]; then
+              COLOR=15158332
+              HEADER="🔴 Pull Request cerrado sin fusionar: #$NUMBER"
+            elif [ "$ACTION" = "ready_for_review" ]; then
+              COLOR=3447003
+              HEADER="👀 PR listo para revisión: #$NUMBER"
+            else
+              COLOR=15105570
+              HEADER="🟠 Pull Request reabierto: #$NUMBER"
+            fi
+
+          elif [ "$EVENT_NAME" = "pull_request_review" ]; then
+            NUMBER="$PR_NUMBER"
+            TITLE_TEXT="$PR_TITLE"
+            URL="$PR_URL"
+            if [ "$REVIEW_STATE" = "approved" ]; then
+              COLOR=3066993
+              HEADER="✅ PR #$NUMBER aprobado"
+            elif [ "$REVIEW_STATE" = "changes_requested" ]; then
+              COLOR=15158332
+              HEADER="⚠️ Cambios solicitados en PR #$NUMBER"
+            else
+              COLOR=3447003
+              HEADER="💬 Nueva revisión en PR #$NUMBER"
+            fi
+          fi
+
+          # Garantizamos que el título nunca esté vacío
+          if [ -z "$TITLE_TEXT" ]; then
+            TITLE_TEXT="(Sin título)"
+          fi
+
+          jq -n \
+            --arg username "Catius" \
+            --arg title "$HEADER" \
+            --arg desc "$TITLE_TEXT" \
+            --arg url "$URL" \
+            --argjson color "$COLOR" \
+            --arg author "$ACTOR" \
+            --arg avatar "$ACTOR_AVATAR" \
+            --arg repo "$REPO_NAME" \
+            '{
+              username: $username,
+              embeds: [{
+                author: {
+                  name: ($author + " en " + $repo),
+                  icon_url: $avatar
+                },
+                title: $title,
+                url: $url,
+                description: $desc,
+                color: $color
+              }]
+            }' | curl -f -X POST -H "Content-Type: application/json" -d @- "$WEBHOOK_URL"
